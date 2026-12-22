@@ -786,7 +786,7 @@
       <div class="loader-overlay" id="loaderOverlay">
         <div class="loader-box">
           <div class="loader-spinner" aria-hidden="true"></div>
-          <div class="loader-text" id="loaderText">Room ထဲဝင်နေသည်...</div>
+          <div class="loader-text" id="loaderText">ဝင်နေသည်...</div>
         </div>
       </div>
 
@@ -837,26 +837,25 @@
           </div>
 
           <div class="rule-pages-viewport">
-   <div class="rule-page active" id="rulePageFreeGames">
-  <div class="fg-rule-list">
-    <div class="fg-rule-line">
-      <span>မည်သည့်နေရာတွင်မဆို ၃၊ ၄ သို့မဟုတ် ၅ လုံး</span>
-      <img class="fg-inline-icon" data-rule-file="s.png" alt="Scatter">
-      <span>ကျပါက အခမဲ့လှည့်ခွင့် <span class="fg-accent">၈၊ ၁၅ သို့မဟုတ် ၂၀</span> ရရှိပါမည်။</span>
-    </div>
-    <div class="fg-rule-line">
-      <span>အခမဲ့လှည့်ခွင့်အတွင်း Reel ၂၊ ၃၊ ၄ သို့မဟုတ် ၅ တွင်</span>
-      <img class="fg-inline-icon" data-rule-file="w2.png" alt="Wild">
-      <span>ကျလာတိုင်း အနိုင်ငွေကို <span class="fg-accent">2x / 3x</span> မြှောက်ပေးပါမည်။</span>
-    </div>
-    <div class="fg-rule-line">
-      <span>အခမဲ့လှည့်ခွင့်အတွင်း ၂၊ ၃၊ ၄ သို့မဟုတ် ၅ လုံး</span>
-      <img class="fg-inline-icon" data-rule-file="s.png" alt="Scatter">
-      <span>ထပ်ကျပါက အခမဲ့လှည့်ခွင့် <span class="fg-accent">၅၊ ၈၊ ၁၅ သို့မဟုတ် ၂၀</span> ထပ်ရရှိပါမည်။</span>
-    </div>
-  </div>
-</div>
-
+            <div class="rule-page active" id="rulePageFreeGames">
+              <div class="fg-rule-list">
+                <div class="fg-rule-line">
+                  <span>မည်သည့်နေရာတွင်မဆို ၃၊ ၄ သို့မဟုတ် ၅ လုံး</span>
+                  <img class="fg-inline-icon" data-rule-file="s.png" alt="Scatter">
+                  <span>ကျပါက အခမဲ့လှည့်ခွင့် <span class="fg-accent">၈၊ ၁၅ သို့မဟုတ် ၂၀</span> ရရှိပါမည်။</span>
+                </div>
+                <div class="fg-rule-line">
+                  <span>အခမဲ့လှည့်ခွင့်အတွင်း Reel ၂၊ ၃၊ ၄ သို့မဟုတ် ၅ တွင်</span>
+                  <img class="fg-inline-icon" data-rule-file="w2.png" alt="Wild">
+                  <span>ကျလာတိုင်း အနိုင်ငွေကို <span class="fg-accent">2x / 3x</span> မြှောက်ပေးပါမည်။</span>
+                </div>
+                <div class="fg-rule-line">
+                  <span>အခမဲ့လှည့်ခွင့်အတွင်း ၂၊ ၃၊ ၄ သို့မဟုတ် ၅ လုံး</span>
+                  <img class="fg-inline-icon" data-rule-file="s.png" alt="Scatter">
+                  <span>ထပ်ကျပါက အခမဲ့လှည့်ခွင့် <span class="fg-accent">၅၊ ၈၊ ၁၅ သို့မဟုတ် ၂၀</span> ထပ်ရရှိပါမည်။</span>
+                </div>
+              </div>
+            </div>
 
             <div class="rule-page" id="rulePagePaytable">
               <div class="paytable-grid" id="paytableGrid"></div>
@@ -964,7 +963,7 @@
   </div>
 
   <script>
-    const APP_BUILD_NAME = 'slot_4x5_engine_b_v82_room_spinner_normal_pool';
+    const APP_BUILD_NAME = 'slot_4x5_engine_b_v84_splash_full_download';
     const WS_ENDPOINT = 'wss://yoyo-appease-quickstep.ngrok-free.dev';
     const IMAGE_FOLDER = 'image';
     const AUDIO_FOLDER = 'audio';
@@ -974,7 +973,7 @@
     const ROOM_FALLBACK_IMAGE = 'image/default.png';
     const DEFAULT_FALLBACK_IMAGE = 'default/image/default.png';
     const GOLD_RAIN_IMAGE = 'image/gold.png';
-    const ASSET_CACHE_PREFIX = 'slot_4x5_b_v82_';
+    const ASSET_CACHE_PREFIX = 'slot_4x5_b_v84_';
 
     const STAGE_DESIGN_W = 1280;
     const STAGE_DESIGN_H = 720;
@@ -985,12 +984,31 @@
 
     let assetVersion = Date.now();
     let assetReadyPromise = null;
+    const imageObjectUrls = new Map();
 
     function withVersion(url, version = assetVersion) {
       const raw = String(url || '').trim();
       if (!raw || raw.startsWith('data:') || raw.startsWith('blob:')) return raw;
       if (/[?&]v=/.test(raw)) return raw;
       return `${raw}${raw.includes('?') ? '&' : '?'}v=${version}`;
+    }
+
+    function normalizeAssetKey(urlOrFile) {
+      const raw = String(urlOrFile || '').trim();
+      if (!raw) return '';
+      return raw.split('?')[0];
+    }
+
+    function getPreloadedImageUrl(urlOrFile) {
+      const key = normalizeAssetKey(urlOrFile);
+      if (imageObjectUrls.has(key)) return imageObjectUrls.get(key);
+      return withVersion(rawOrFileToPath(urlOrFile), assetVersion);
+    }
+
+    function rawOrFileToPath(urlOrFile) {
+      const raw = normalizeAssetKey(urlOrFile);
+      if (!raw) return '';
+      return raw.includes('/') ? raw : `${IMAGE_FOLDER}/${raw}`;
     }
 
     const COMMON_UI_IMAGES = {
@@ -1127,7 +1145,6 @@
     const audioSrc = (fileName) => `${AUDIO_FOLDER}/${fileName}`;
     const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-    /* v70-style Web Audio + Fallback <Audio> + Token-guarded Spin Sound */
     let audioCtx = null;
     const audioBuffers = new Map();
     const activeSourceNodes = new Set();
@@ -1230,7 +1247,7 @@
       if (durationMs > 0) {
         clearSoundStopTimer();
         soundStopTimer = setTimeout(() => {
-          try { el.pause(); el.currentTime = 0; } catch (_) {}
+          try { el.pause(); currentAudio = null; } catch (_) {}
         }, durationMs);
       }
       return el;
@@ -1293,23 +1310,31 @@
       playRoomSound('click.mp3', { loop: false, role: 'click' });
     }
 
+    async function decodeAudioFileIntoCache(fileName, bustedUrl) {
+      const ctx = getAudioContext();
+      if (!ctx || location.protocol === 'file:') return false;
+      try {
+        const res = await fetch(bustedUrl, { cache: 'no-store' });
+        if (!res || !res.ok) return false;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr.slice(0));
+        audioBuffers.set(fileName, decoded);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function primeWinAudio() {
       unlockAudioContext();
       if (audioLoadPromise) return audioLoadPromise;
-      const ctx = getAudioContext();
-      const files = BUFFALO_ASSETS.audio || [];
+      const files = Array.from(new Set(BUFFALO_ASSETS.audio || []));
       audioLoadPromise = Promise.all(files.map(async (fileName) => {
-        if (audioBuffers.has(fileName) || !ctx || location.protocol === 'file:') return;
+        if (audioBuffers.has(fileName) || location.protocol === 'file:') return;
         const candidates = resolveAudioCandidates(fileName);
         for (const cand of candidates) {
-          try {
-            const res = await fetch(withVersion(cand, assetVersion), { cache: 'no-store' });
-            if (!res.ok) continue;
-            const arr = await res.arrayBuffer();
-            const decoded = await ctx.decodeAudioData(arr.slice(0));
-            audioBuffers.set(fileName, decoded);
-            break;
-          } catch (_) {}
+          const ok = await decodeAudioFileIntoCache(fileName, withVersion(cand, assetVersion));
+          if (ok) break;
         }
       })).finally(() => { audioLoadPromise = null; });
       return audioLoadPromise;
@@ -1462,11 +1487,15 @@
 
     function resolveImageCandidates(urlOrFile) {
       const raw = String(urlOrFile || '').trim();
-      if (!raw) return [withVersion(ROOM_FALLBACK_IMAGE), withVersion(DEFAULT_FALLBACK_IMAGE)];
+      if (!raw) return [getPreloadedImageUrl(ROOM_FALLBACK_IMAGE), getPreloadedImageUrl(DEFAULT_FALLBACK_IMAGE)];
       const parts = raw.split('/');
       const fileName = parts[parts.length - 1];
       const list = [];
-      const add = (u) => { const bu = withVersion(u); if (bu && !list.includes(bu)) list.push(bu); };
+      const add = (u) => {
+        const key = normalizeAssetKey(u);
+        const resolved = imageObjectUrls.get(key) || withVersion(u, assetVersion);
+        if (resolved && !list.includes(resolved)) list.push(resolved);
+      };
       add(raw.includes('/') ? raw : imageSrc(raw));
       add(`${DEFAULT_IMAGE_FOLDER}/${fileName}`);
       add(ROOM_FALLBACK_IMAGE);
@@ -1487,8 +1516,8 @@
       attempt();
     }
 
-    function applyBgWithDefault(el, url) { if (!el) return; tryCandidatesSequentially(resolveImageCandidates(url), (u) => { el.style.backgroundImage = `url("${u}")`; }, () => { el.style.backgroundImage = `url("${withVersion(ROOM_FALLBACK_IMAGE)}")`; }); }
-    function applyImgWithDefault(imgEl, url) { if (!imgEl) return; tryCandidatesSequentially(resolveImageCandidates(url), (u) => { imgEl.src = u; }, () => { imgEl.src = withVersion(ROOM_FALLBACK_IMAGE); }); }
+    function applyBgWithDefault(el, url) { if (!el) return; tryCandidatesSequentially(resolveImageCandidates(url), (u) => { el.style.backgroundImage = `url("${u}")`; }, () => { el.style.backgroundImage = `url("${getPreloadedImageUrl(ROOM_FALLBACK_IMAGE)}")`; }); }
+    function applyImgWithDefault(imgEl, url) { if (!imgEl) return; tryCandidatesSequentially(resolveImageCandidates(url), (u) => { imgEl.src = u; }, () => { imgEl.src = getPreloadedImageUrl(ROOM_FALLBACK_IMAGE); }); }
 
     function applyCommonUIImages() {
       applyBgWithDefault(pageBgLayer, COMMON_UI_IMAGES.bg);
@@ -1525,6 +1554,11 @@
         sessionStorage.clear();
         Object.keys(localStorage).forEach((k) => { if (k.startsWith('slot_4x5_') || k.includes('_asset_cache')) localStorage.removeItem(k); });
       } catch (_) {}
+      audioBuffers.clear();
+      imageObjectUrls.forEach((blobUrl) => {
+        try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+      });
+      imageObjectUrls.clear();
     }
 
     function setSplashProgress(percent) {
@@ -1539,34 +1573,77 @@
         await clearRoomCaches();
         assetVersion = Date.now();
         const isFileProtocol = location.protocol === 'file:';
-        const urls = [
-          ...BUFFALO_ASSETS.images.map((f) => imageSrc(f)),
-          ...BUFFALO_ASSETS.audio.map((f) => audioSrc(f)),
-          GOLD_RAIN_IMAGE, ROOM_FALLBACK_IMAGE, DEFAULT_FALLBACK_IMAGE
-        ];
+
+        const imageFiles = Array.from(new Set(BUFFALO_ASSETS.images || []));
+        const audioFiles = Array.from(new Set(BUFFALO_ASSETS.audio || []));
+
+        const imageUrls = imageFiles.map((f) => imageSrc(f));
+        const extraImageUrls = [GOLD_RAIN_IMAGE, ROOM_FALLBACK_IMAGE, DEFAULT_FALLBACK_IMAGE];
+        const allImageUrls = Array.from(new Set([...imageUrls, ...extraImageUrls]));
+
         let cache = null;
         if (!isFileProtocol && 'caches' in window) {
           try { cache = await caches.open(`${ASSET_CACHE_PREFIX}${assetVersion}`); } catch (_) {}
         }
-        let done = 0; const total = Math.max(1, urls.length);
-        await Promise.all(urls.map(async (url) => {
+
+        const total = Math.max(1, allImageUrls.length + audioFiles.length);
+        let done = 0;
+        const tick = () => {
+          done++;
+          if (typeof onProgress === 'function') onProgress(Math.round((done / total) * 100));
+        };
+
+        const loadImage = async (url) => {
           const bustedUrl = withVersion(url, assetVersion);
-          if (/\.(png|jpe?g|webp|gif)$/i.test(url)) {
-            await new Promise((resolve) => {
-              const probe = new Image();
-              const timer = setTimeout(resolve, 1800);
-              probe.onload = () => { clearTimeout(timer); resolve(); };
-              probe.onerror = () => { clearTimeout(timer); resolve(); };
-              probe.src = bustedUrl;
-            });
-          } else if (!isFileProtocol) {
+          if (!isFileProtocol) {
             try {
-              const res = await Promise.race([fetch(bustedUrl, { cache: 'no-store' }), new Promise((r) => setTimeout(() => r(null), 1800))]);
-              if (res && res.ok && cache) await cache.put(url, res.clone());
+              const res = await fetch(bustedUrl, { cache: 'no-store' });
+              if (res && res.ok) {
+                if (cache) {
+                  try { await cache.put(url, res.clone()); } catch (_) {}
+                }
+                const blob = await res.blob();
+                const objUrl = URL.createObjectURL(blob);
+                imageObjectUrls.set(normalizeAssetKey(url), objUrl);
+                return;
+              }
             } catch (_) {}
           }
-          done++; if (typeof onProgress === 'function') onProgress(Math.round((done / total) * 100));
-        }));
+          await new Promise((resolve) => {
+            const probe = new Image();
+            const timer = setTimeout(() => resolve(), 5000);
+            probe.onload = () => { clearTimeout(timer); resolve(); };
+            probe.onerror = () => { clearTimeout(timer); resolve(); };
+            probe.src = bustedUrl;
+          });
+        };
+
+        const loadAudio = async (fileName) => {
+          const candidates = resolveAudioCandidates(fileName);
+          if (isFileProtocol) {
+            const first = candidates[0];
+            if (!first) return;
+            await new Promise((resolve) => {
+              const el = new Audio();
+              const timer = setTimeout(() => resolve(), 5000);
+              el.preload = 'auto';
+              el.oncanplaythrough = () => { clearTimeout(timer); resolve(); };
+              el.onerror = () => { clearTimeout(timer); resolve(); };
+              el.src = withVersion(first, assetVersion);
+              el.load();
+            });
+            return;
+          }
+          for (const cand of candidates) {
+            const ok = await decodeAudioFileIntoCache(fileName, withVersion(cand, assetVersion));
+            if (ok) break;
+          }
+        };
+
+        await Promise.all([
+          ...allImageUrls.map(async (u) => { await loadImage(u); tick(); }),
+          ...audioFiles.map(async (f) => { await loadAudio(f); tick(); })
+        ]);
       })();
       try { await assetReadyPromise; } finally { assetReadyPromise = null; }
     }
@@ -1665,10 +1742,10 @@
 
     function clearWinGoldTimers() { if (winGoldFadeTimer) { clearTimeout(winGoldFadeTimer); winGoldFadeTimer = null; } if (winGoldRemoveTimer) { clearTimeout(winGoldRemoveTimer); winGoldRemoveTimer = null; } }
     function fadeOutAndHideWinGold() { clearWinGoldTimers(); if (winGoldLayer.style.display === 'none') return; winGoldLayer.classList.add('fading-out'); winGoldRemoveTimer = setTimeout(() => { winGoldLayer.style.display = 'none'; winGoldLayer.classList.remove('fading-out'); winGoldLayer.innerHTML = ''; }, 650); }
-    function applyGoldRainImages(container, selector) { const candidates = resolveImageCandidates('gold.png'); container.querySelectorAll(selector).forEach((img) => { tryCandidatesSequentially(candidates, (u) => { img.src = u; }, () => { img.src = withVersion(ROOM_FALLBACK_IMAGE); }); }); }
+    function applyGoldRainImages(container, selector) { const candidates = resolveImageCandidates('gold.png'); container.querySelectorAll(selector).forEach((img) => { tryCandidatesSequentially(candidates, (u) => { img.src = u; }, () => { img.src = getPreloadedImageUrl(ROOM_FALLBACK_IMAGE); }); }); }
     function triggerWinGoldRain() {
       clearWinGoldTimers(); winGoldLayer.classList.remove('fading-out'); winGoldLayer.style.opacity = '0.8'; winGoldLayer.style.display = 'block';
-      const rainSrc = withVersion(GOLD_RAIN_IMAGE);
+      const rainSrc = getPreloadedImageUrl(GOLD_RAIN_IMAGE);
       winGoldLayer.innerHTML = Array.from({ length: 36 }, (_, i) => {
         const size = 20 + (i % 5) * 6, duration = 2.2 + (i % 6) * 0.45, delay = -((i * 0.18) % duration);
         const itemOpacity = (0.78 + (i % 3) * 0.08).toFixed(2);
@@ -1681,7 +1758,7 @@
     winGoldLayer.addEventListener('click', fadeOutAndHideWinGold);
 
     function initFallingGoldBackground() {
-      const rainSrc = withVersion(GOLD_RAIN_IMAGE);
+      const rainSrc = getPreloadedImageUrl(GOLD_RAIN_IMAGE);
       goldBgLayer.innerHTML = Array.from({ length: 36 }, (_, i) => {
         const size = 20 + (i % 5) * 6, duration = 7 + (i % 7) * 1.8, delay = -((i * 1.05) % duration);
         const blurPx = (0.5 + (i % 4) * 0.45).toFixed(1), opacity = (0.16 + (i % 4) * 0.05).toFixed(2);
@@ -1740,7 +1817,7 @@
 
     function applyCellBg(el) {
       if (!el) return;
-      const bgPath = withVersion(imageSrc(CELL_BG_FILE));
+      const bgPath = getPreloadedImageUrl(imageSrc(CELL_BG_FILE));
       if (hasCellBg === false) { el.style.backgroundImage = 'none'; return; }
       if (hasCellBg === true) { el.style.backgroundImage = `url("${bgPath}")`; return; }
       tryCandidatesSequentially([bgPath], (u) => { hasCellBg = true; document.querySelectorAll('.slot-tile').forEach((n) => { n.style.backgroundImage = `url("${u}")`; }); }, () => { hasCellBg = false; document.querySelectorAll('.slot-tile').forEach((n) => { n.style.backgroundImage = 'none'; }); });
@@ -1790,7 +1867,6 @@
       applyCommonUIImages();
       applyBoardBg();
       initFallingGoldBackground();
-      primeWinAudio();
       fillSavedCredentialsIntoInputs();
       renderRuleModalRows();
       renderUserSlot();
@@ -1830,7 +1906,7 @@
     function enterRoom(roomId = '') {
       if (isLoadingRoom) return;
       isLoadingRoom = true;
-      if (loaderText) loaderText.textContent = roomId ? `${roomId.replace('_', ' ').toUpperCase()} ထဲဝင်နေသည်...` : 'Room ထဲဝင်နေသည်...';
+      if (loaderText) loaderText.textContent = 'ဝင်နေသည်...';
       showOverlay(loaderOverlay, 'flex');
       if (roomEnterTimer) clearTimeout(roomEnterTimer);
 
