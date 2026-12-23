@@ -1746,7 +1746,7 @@
     function triggerWinGoldRain() {
       clearWinGoldTimers(); winGoldLayer.classList.remove('fading-out'); winGoldLayer.style.opacity = '0.8'; winGoldLayer.style.display = 'block';
       const rainSrc = getPreloadedImageUrl(GOLD_RAIN_IMAGE);
-      winGoldLayer.innerHTML = Array.from({ length: 36 }, (_, i) => {
+      winGoldLayer.innerHTML = Array.from({ length: 72 }, (_, i) => {
         const size = 20 + (i % 5) * 6, duration = 2.2 + (i % 6) * 0.45, delay = -((i * 0.18) % duration);
         const itemOpacity = (0.78 + (i % 3) * 0.08).toFixed(2);
         return `<img src="${rainSrc}" alt="" class="win-falling-gold" style="width:${size}px;height:${size}px;left:${((i * 37) % 94) + 2}%;opacity:${itemOpacity};animation-duration:${duration}s;animation-delay:${delay}s;">`;
@@ -1759,7 +1759,7 @@
 
     function initFallingGoldBackground() {
       const rainSrc = getPreloadedImageUrl(GOLD_RAIN_IMAGE);
-      goldBgLayer.innerHTML = Array.from({ length: 36 }, (_, i) => {
+      goldBgLayer.innerHTML = Array.from({ length: 72 }, (_, i) => {
         const size = 20 + (i % 5) * 6, duration = 7 + (i % 7) * 1.8, delay = -((i * 1.05) % duration);
         const blurPx = (0.5 + (i % 4) * 0.45).toFixed(1), opacity = (0.16 + (i % 4) * 0.05).toFixed(2);
         return `<img src="${rainSrc}" alt="" class="falling-gold" style="width:${size}px;height:${size}px;left:${((i * 37) % 94) + 2}%;filter:blur(${blurPx}px);opacity:${opacity};animation-duration:${duration}s;animation-delay:${delay}s;">`;
