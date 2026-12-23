@@ -10,7 +10,7 @@
       --stage-h: 720px;
       --stage-scale: 1;
       --stage-rot: 0deg;
-      --board-pad-ratio: 0;
+      --board-pad-ratio: 0.01;
       --hud-col-w: 276px;
     }
 
@@ -711,7 +711,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 17px;
+      font-size: 25px;
       font-weight: 900;
       color: #FFCC00;
       letter-spacing: 0.4px;
@@ -1963,7 +1963,7 @@
     function renderUserSlot() {
       const hudAuthImg = $('hudAuthBtnImg');
       if (!isLoggedIn) {
-        if (hudUserLabel) hudUserLabel.textContent = 'User';
+        if (hudUserLabel) hudUserLabel.textContent = ' ';
         if (hudAuthImg) applyImgWithDefault(hudAuthImg, COMMON_UI_IMAGES.loginBtn);
       } else {
         if (hudUserLabel) hudUserLabel.textContent = currentUsername;
