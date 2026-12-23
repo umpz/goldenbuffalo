@@ -79,7 +79,7 @@
       100% { transform: translate3d(-10px, 114vh, 0) rotate(360deg); }
     }
 
-    .landscape-stage > :not(.page-bg-layer):not(.gold-bg-layer):not(.win-gold-layer):not(.loader-overlay):not(.login-overlay):not(.win-overlay):not(.free-spin-overlay):not(.rule-overlay):not(.alert-overlay):not(.auto-spin-overlay):not(.splash-loader-overlay):not(.promo-overlay) {
+    .landscape-stage > :not(.page-bg-layer):not(.gold-bg-layer):not(.win-gold-layer):not(.loader-overlay):not(.login-overlay):not(.win-overlay):not(.free-spin-overlay):not(.rule-overlay):not(.alert-overlay):not(.auto-spin-overlay):not(.splash-loader-overlay):not(.promo-overlay):not(.contact-picker-overlay) {
       position: relative; z-index: 5;
     }
 
@@ -98,7 +98,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.94);
+      background: transparent;
       z-index: 950;
       display: none;
       align-items: center;
@@ -153,6 +153,73 @@
     }
     .promo-close-btn:hover { background: #FFCC00; color: #000000; }
     .promo-close-btn:active { transform: scale(0.94); }
+
+    .contact-picker-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.72);
+      z-index: 260;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+    .contact-picker-box {
+      background-color: #151515;
+      border: 2px solid #FFCC00;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 20px rgba(255, 204, 0, 0.35);
+      text-align: center;
+      position: relative;
+      transform: scale(1.5);
+      transform-origin: center center;
+    }
+    .contact-picker-title {
+      color: #FFCC00;
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 0 18px;
+    }
+    .contact-picker-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .contact-choice-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .contact-choice-btn:active { transform: scale(0.97); }
+    .contact-choice-btn.viber {
+      background: #7360f2;
+      color: #ffffff;
+      border: 1.5px solid #a89bff;
+    }
+    .contact-choice-btn.telegram {
+      background: #229ED9;
+      color: #ffffff;
+      border: 1.5px solid #8bd4f7;
+    }
 
     .unified-width { width: 100%; max-width: 100%; min-width: 0; }
 
@@ -361,6 +428,7 @@
       padding: 20px; width: 100%; max-width: 380px;
       display: flex; flex-direction: column; align-items: center;
       box-shadow: 0 0 20px rgba(255, 204, 0, 0.35); text-align: center; position: relative;
+      transform: scale(1.5); transform-origin: center center;
     }
     .loader-box { gap: 12px; padding: 22px 18px; }
     .loader-spinner { width: 48px; height: 48px; border: 4px solid rgba(255, 204, 0, 0.22); border-top: 4px solid #FFCC00; border-right: 4px solid #ff8800; border-radius: 50%; animation: loaderSpin 0.75s linear infinite; }
@@ -401,6 +469,8 @@
       box-shadow: 0 0 20px rgba(255, 204, 0, 0.35);
       text-align: center;
       position: relative;
+      transform: scale(1.5);
+      transform-origin: center center;
     }
     .win-ok-btn, .free-spin-ok-btn {
       background-color: #FFCC00;
@@ -480,7 +550,11 @@
     .rule-back-btn:hover { background: #e6b800; }
     .rule-back-btn:active { transform: scale(0.98); }
 
-    .alert-box { background-color: #1a1a1a; border: 2px solid #EF5350; border-radius: 12px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 0 20px rgba(239, 83, 80, 0.4); text-align: center; }
+    .alert-box {
+      background-color: #1a1a1a; border: 2px solid #EF5350; border-radius: 12px; padding: 20px; width: 100%; max-width: 340px;
+      display: flex; flex-direction: column; align-items: center; box-shadow: 0 0 20px rgba(239, 83, 80, 0.4); text-align: center;
+      transform: scale(1.5); transform-origin: center center;
+    }
     .alert-title { color: #EF5350; font-size: 1.15rem; font-weight: bold; margin-bottom: 8px; }
     .alert-message { font-size: 0.95rem; color: #dddddd; margin-bottom: 15px; line-height: 1.35; }
     .alert-ok-btn { background-color: #EF5350; color: #ffffff; border: none; width: 100%; padding: 11px 0; font-size: 1rem; font-weight: bold; cursor: pointer; border-radius: 6px; }
@@ -762,6 +836,17 @@
         </div>
       </div>
 
+      <div class="contact-picker-overlay" id="contactPickerOverlay" role="dialog" aria-modal="true" aria-label="ဆက်သွယ်ရန်">
+        <div class="contact-picker-box">
+          <button type="button" class="close-login-btn" id="closeContactPickerBtn" aria-label="ပိတ်ရန်">✕</button>
+          <div class="contact-picker-title" id="contactPickerTitle">ဆက်သွယ်ရန်</div>
+          <div class="contact-picker-actions">
+            <a href="viber://chat?number=%2B959000000" class="contact-choice-btn viber" id="viberContactLink">Viber (09000000)</a>
+            <a href="https://t.me/JellySue" target="_blank" rel="noopener noreferrer" class="contact-choice-btn telegram" id="telegramContactLink">Telegram</a>
+          </div>
+        </div>
+      </div>
+
       <div class="page-bg-layer" id="pageBgLayer" aria-hidden="true"></div>
       <div class="gold-bg-layer" id="goldBgLayer" aria-hidden="true"></div>
       <div class="win-gold-layer" id="winGoldLayer" aria-hidden="true"></div>
@@ -778,7 +863,7 @@
           <div class="lobby-bottom-text" id="lobbyBottomText">
             <a href="files/app.apk" download="app.apk">App (APK) ဒေါင်းလုဒ်ဆွဲရန်</a>
             <span>·</span>
-            <a href="https://t.me/JellySue" target="_blank" rel="noopener noreferrer">ဆက်သွယ်ရန်</a>
+            <a href="#contact" id="lobbyContactLink">ဆက်သွယ်ရန်</a>
           </div>
         </div>
       </div>
@@ -924,7 +1009,7 @@
             </button>
           </div>
           <div class="hud-gold-panel" id="hudGoldPanel">
-            <a href="https://t.me/JellySue" target="_blank" rel="noopener noreferrer" class="hud-pay-btn" id="hudPayBtn" aria-label="Pay">
+            <a href="#pay" class="hud-pay-btn" id="hudPayBtn" aria-label="Pay">
               <img id="hudPayBtnImg" alt="">
             </a>
             <div class="hud-score">
@@ -963,7 +1048,7 @@
   </div>
 
   <script>
-    const APP_BUILD_NAME = 'slot_4x5_engine_b_v84_splash_full_download';
+    const APP_BUILD_NAME = 'slot_4x5_engine_b_v86_splash_full_download';
     const WS_ENDPOINT = 'wss://yoyo-appease-quickstep.ngrok-free.dev';
     const IMAGE_FOLDER = 'image';
     const AUDIO_FOLDER = 'audio';
@@ -973,7 +1058,10 @@
     const ROOM_FALLBACK_IMAGE = 'image/default.png';
     const DEFAULT_FALLBACK_IMAGE = 'default/image/default.png';
     const GOLD_RAIN_IMAGE = 'image/gold.png';
-    const ASSET_CACHE_PREFIX = 'slot_4x5_b_v84_';
+    const ASSET_CACHE_PREFIX = 'slot_4x5_b_v86_';
+    const CONTACT_VIBER_NUMBER = '09000000';
+    const CONTACT_VIBER_URL = 'viber://chat?number=%2B959000000';
+    const CONTACT_TELEGRAM_URL = 'https://t.me/JellySue';
 
     const STAGE_DESIGN_W = 1280;
     const STAGE_DESIGN_H = 720;
@@ -1102,6 +1190,9 @@
     const splashProgressFill = $('splashProgressFill'), splashProgressText = $('splashProgressText');
     const promoOverlay = $('promoOverlay'), promoCardEl = promoOverlay?.querySelector('.promo-card');
     const promoCloseBtn = $('promoCloseBtn'), promoImageEl = $('promoImage');
+    const contactPickerOverlay = $('contactPickerOverlay'), contactPickerTitle = $('contactPickerTitle');
+    const closeContactPickerBtn = $('closeContactPickerBtn'), viberContactLink = $('viberContactLink'), telegramContactLink = $('telegramContactLink');
+    const lobbyContactLink = $('lobbyContactLink'), hudPayBtn = $('hudPayBtn');
     const pageBgLayer = $('pageBgLayer'), goldBgLayer = $('goldBgLayer'), winGoldLayer = $('winGoldLayer');
     const lobbyStageEl = $('lobbyStage'), lobbyTitleImg = $('lobbyTitleImg'), gameTitleImg = $('gameTitleImg'), lobbySymbolTrack = $('lobbySymbolTrack'), roomListEl = $('roomList');
     const gameContainer = $('gameContainer'), gamePlayScrollArea = $('gamePlayScrollArea');
@@ -1363,6 +1454,39 @@
     promoCardEl?.addEventListener('click', (e) => {
       if (e.target === promoCardEl) closePromotionFlow();
     });
+
+    function openContactChooser(titleText = 'ဆက်သွယ်ရန်') {
+      if (!contactPickerOverlay) return;
+      if (contactPickerTitle) contactPickerTitle.textContent = titleText;
+      if (viberContactLink) {
+        viberContactLink.href = CONTACT_VIBER_URL;
+        viberContactLink.textContent = `Viber (${CONTACT_VIBER_NUMBER})`;
+      }
+      if (telegramContactLink) {
+        telegramContactLink.href = CONTACT_TELEGRAM_URL;
+      }
+      contactPickerOverlay.style.display = 'flex';
+    }
+
+    function closeContactChooser() {
+      if (!contactPickerOverlay) return;
+      contactPickerOverlay.style.display = 'none';
+    }
+
+    lobbyContactLink?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openContactChooser('ဆက်သွယ်ရန်');
+    });
+    hudPayBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openContactChooser('ငွေသွင်း / ငွေထုတ်');
+    });
+    closeContactPickerBtn?.addEventListener('click', closeContactChooser);
+    contactPickerOverlay?.addEventListener('click', (e) => {
+      if (e.target === contactPickerOverlay) closeContactChooser();
+    });
+    viberContactLink?.addEventListener('click', () => setTimeout(closeContactChooser, 120));
+    telegramContactLink?.addEventListener('click', () => setTimeout(closeContactChooser, 120));
 
     async function showPromotionsBeforeLobby(onDone) {
       onPromotionDoneCallback = onDone;
@@ -1730,6 +1854,10 @@
     rulePrevBtn.addEventListener('click', () => setRulePage(rulePageIndex - 1));
     ruleNextBtn.addEventListener('click', () => setRulePage(rulePageIndex + 1));
     document.addEventListener('keydown', (e) => {
+      if (contactPickerOverlay?.style.display === 'flex') {
+        if (e.key === 'Escape') closeContactChooser();
+        return;
+      }
       if (promoOverlay.classList.contains('active')) {
         if (e.key === 'Escape') closePromotionFlow();
         return;
@@ -1856,6 +1984,7 @@
       applyImgWithDefault(splashBannerImg, 'icon.png');
       setSplashProgress(5);
       [loginOverlay, freeSpinOverlay, winOverlay, ruleOverlay, loaderOverlay, autoSpinOverlay].forEach(hideOverlay);
+      closeContactChooser();
       showLobby();
       updateScoreDisplay(0);
       syncLeftStatsDisplay();
