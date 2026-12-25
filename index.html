@@ -378,7 +378,6 @@
       -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 4; animation: winRingSpin 1.25s linear infinite;
     }
 
-    /* Free Spin အတွင်း Scatter 2 ခုပေါင်းကျလျှင် လင်းစေမည့် Win Effect */
     .slot-tile.scatter-2-win {
       z-index: 6;
       animation: scatter2Bounce 0.6s ease-in-out infinite alternate;
@@ -688,6 +687,7 @@
 
   <script>
     const WS_ENDPOINT = 'wss://yoyo-appease-quickstep.ngrok-free.dev';
+    const SERVER_UNREACHABLE_MSG = '⚠️ server သို့ချိတ်ဆက်မရပါ';
     const IMAGE_FOLDER = 'image';
     const AUDIO_FOLDER = 'audio';
     const PROMOTION_IMAGE_PATH = 'promotion/p.png';
@@ -844,6 +844,11 @@
 
     let audioCtx = null, audioUnlocked = false, activeBgSource = null, activeSpinSource = null, activeSpinToken = 0, spinTokenSeq = 0;
     const audioBuffers = new Map(), availableAudioFiles = new Set(), activeSourceNodes = new Set();
+
+    function showServerUnreachableAlert() {
+      alertMessage.textContent = SERVER_UNREACHABLE_MSG;
+      showOverlay(alertOverlay, 'flex');
+    }
 
     function parseFreeSpinQueueClient(raw) {
       if (!raw) return [];
@@ -1299,7 +1304,7 @@
       }
 
       if (!socket || socket.readyState !== WebSocket.OPEN) {
-        alertMessage.textContent = '⚠️ Server သို့ ချိတ်ဆက်မထားပါ!'; showOverlay(alertOverlay, 'flex'); return;
+        showServerUnreachableAlert(); return;
       }
       freeSpinsLeft += awarded;
       isFreeSpinMode = true;
@@ -1576,7 +1581,7 @@
     alertOkBtn.addEventListener('click', () => {
       stopAutoSpin(); clearFreeSpinState(); queuedSavedFreeSpinQueue = []; hideOverlay(alertOverlay);
       isLoggedIn = false; currentUsername = ''; lastWinAmount = 0; updateScoreDisplay(0); showLobby();
-      openLoginModalWithRemember('⚠️ ဆက်သွယ်မှု ပြတ်တောက်သွားပါသည်။');
+      openLoginModalWithRemember(SERVER_UNREACHABLE_MSG);
     });
 
     function setLoginLoading(loading) {
@@ -1592,7 +1597,7 @@
           clearInterval(countdownTimer);
           if (!isLoggedIn && loginBtn.disabled) {
             setLoginLoading(false);
-            loginError.textContent = '⚠️ Connection Timeout (10s)!';
+            loginError.textContent = SERVER_UNREACHABLE_MSG;
           }
           closeSocketQuietly();
         }
@@ -1624,16 +1629,19 @@
         };
         socket.onerror = () => {
           clearInterval(countdownTimer);
-          if (isLoggedIn && !suppressCloseAlert) { alertMessage.textContent = '⚠️ Server နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်!'; showOverlay(alertOverlay, 'flex'); }
-          else if (!isLoggedIn) { loginError.textContent = '⚠️ Server သို့ ချိတ်ဆက်၍ မရပါ!'; setLoginLoading(false); }
+          if (isLoggedIn && !suppressCloseAlert) { showServerUnreachableAlert(); }
+          else if (!isLoggedIn) { loginError.textContent = SERVER_UNREACHABLE_MSG; setLoginLoading(false); }
         };
         socket.onclose = () => {
           clearInterval(countdownTimer);
-          if (!isLoggedIn) setLoginLoading(false);
+          if (!isLoggedIn) {
+            if (!loginError.textContent) loginError.textContent = SERVER_UNREACHABLE_MSG;
+            setLoginLoading(false);
+          }
           if (suppressCloseAlert) { suppressCloseAlert = false; return; }
-          if (isLoggedIn) { alertMessage.textContent = '⚠️ Server Disconnect ဖြစ်သွားပါသည်!'; showOverlay(alertOverlay, 'flex'); }
+          if (isLoggedIn) { showServerUnreachableAlert(); }
         };
-      } catch (_) { clearInterval(countdownTimer); loginError.textContent = '⚠️ Connection Error ဖြစ်ပေါ်နေပါသည်။'; setLoginLoading(false); }
+      } catch (_) { clearInterval(countdownTimer); loginError.textContent = SERVER_UNREACHABLE_MSG; setLoginLoading(false); }
     });
 
     minusBtn.addEventListener('click', () => {
@@ -1748,12 +1756,22 @@
       if (!raw || raw.includes('.') || raw.includes(',')) { setStatusMessage('⚠️ လောင်းကြေး မှန်ကန်စွာ ထည့်ပါ!', 'error', autoSpinRemaining); return null; }
       const betAmt = parseInt(raw, 10);
       if (isNaN(betAmt) || betAmt < 100 || betAmt > score) { setStatusMessage('⚠️ လက်ကျန်ငွေ မလုံလောက်ပါ!', 'error', autoSpinRemaining); return null; }
-      if (!socket || socket.readyState !== WebSocket.OPEN) { alertMessage.textContent = '⚠️ Server သို့ ချိတ်ဆက်မထားပါ!'; showOverlay(alertOverlay, 'flex'); return null; }
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        setStatusMessage(SERVER_UNREACHABLE_MSG, 'error', autoSpinRemaining);
+        showServerUnreachableAlert();
+        return null;
+      }
       return betAmt;
     }
 
     function executeSpinRound({ isFreeRound = false, skipServerSend = false } = {}) {
       if (!document.body.classList.contains('game-active') || isSpinning || isSpinBlockedByBox()) return;
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        stopAutoSpin();
+        setStatusMessage(SERVER_UNREACHABLE_MSG, 'error', autoSpinRemaining);
+        showServerUnreachableAlert();
+        return;
+      }
       if (!isFreeRound) {
         const validBet = validateBetBeforeSpin(); if (!validBet) { stopAutoSpin(); return; }
         activeBetAmount = validBet; isFreeSpinMode = false; freeSpinTotalWin = 0;
@@ -1782,7 +1800,8 @@
       spinTimeout = setTimeout(() => {
         if (!isSpinning) return;
         stopAutoSpin(); clearFreeSpinState(); stopFxSources(); setAllReelsSpinning(false); isSpinning = false;
-        alertMessage.textContent = '⚠️ Connection Timeout!'; showOverlay(alertOverlay, 'flex'); closeSocketQuietly();
+        setStatusMessage(SERVER_UNREACHABLE_MSG, 'error', 0);
+        showServerUnreachableAlert(); closeSocketQuietly();
       }, 10000);
     }
 
