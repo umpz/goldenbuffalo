@@ -86,12 +86,12 @@
     .falling-gold { animation-name: goldFall; }
     .win-falling-gold { animation-name: winGoldFall; }
     @keyframes goldFall {
-      0% { transform: translate3d(0, -14vh, 0); }
-      100% { transform: translate3d(0, 114vh, 0); }
+      0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
+      100% { transform: translate3d(0, 114vh, 0) rotate(360deg); }
     }
     @keyframes winGoldFall {
-      0% { transform: translate3d(0, -14vh, 0); }
-      100% { transform: translate3d(0, 114vh, 0); }
+      0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
+      100% { transform: translate3d(0, 114vh, 0) rotate(540deg); }
     }
 
     .landscape-stage > :not(.page-bg-layer):not(.gold-bg-layer):not(.win-gold-layer):not(.loader-overlay):not(.login-overlay):not(.win-overlay):not(.free-spin-overlay):not(.rule-overlay):not(.alert-overlay):not(.auto-spin-overlay):not(.splash-loader-overlay):not(.promo-overlay):not(.contact-picker-overlay) {
@@ -282,7 +282,7 @@
       100% { opacity: 1; transform: scale(1.35); }
     }
     .win-box .win-title {
-      font-size: 2.35rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; color: #FFCC00;
+      font-size: 2.85rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #FFCC00;
       text-shadow: 0 0 22px rgba(255, 204, 0, 0.85), 0 4px 14px rgba(0, 0, 0, 0.98);
     }
     .win-box .win-title.tier-big { color: #ffe066; }
@@ -295,14 +295,6 @@
     }
     .win-num { font-size: 5.4rem; font-weight: 900; color: #FFCC00; }
     .win-unit { font-size: 1.45rem; font-weight: 800; color: #fff3b0; }
-
-    @keyframes winPopBounce {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.22); }
-      75% { transform: scale(0.96); }
-      100% { transform: scale(1); }
-    }
-    .win-pop-bounce { animation: winPopBounce 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .rule-scroll-shell {
       position: relative; width: 100%; max-width: 960px; height: 86%;
@@ -385,8 +377,65 @@
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 4; animation: winRingSpin 1.25s linear infinite;
     }
+
+    /* Free Spin အတွင်း Scatter 2 ခုပေါင်းကျလျှင် လင်းစေမည့် Win Effect */
+    .slot-tile.scatter-2-win {
+      z-index: 6;
+      animation: scatter2Bounce 0.6s ease-in-out infinite alternate;
+    }
+    .slot-tile.scatter-2-win::after {
+      content: "SCATTER x2";
+      position: absolute;
+      inset: 1px;
+      padding: 0;
+      border-radius: 12px;
+      border: 2.5px solid #fff2a6;
+      background: none;
+      -webkit-mask: none;
+      mask: none;
+      box-shadow:
+        0 0 14px rgba(255, 215, 0, 1),
+        0 0 28px rgba(255, 130, 0, 0.95),
+        inset 0 0 12px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      color: #2b1400;
+      text-shadow: none;
+      pointer-events: none;
+      z-index: 5;
+      animation: scatter2BadgeGlow 0.55s ease-in-out infinite alternate;
+    }
+    .slot-tile.scatter-2-win img {
+      filter: brightness(1.38) drop-shadow(0 0 10px #ffd700);
+    }
+    @keyframes scatter2Bounce {
+      0% { transform: scale(1.02); }
+      100% { transform: scale(1.09); }
+    }
+    @keyframes scatter2BadgeGlow {
+      0% {
+        box-shadow:
+          0 0 10px rgba(255, 215, 0, 0.9),
+          0 0 20px rgba(255, 120, 0, 0.8),
+          inset 0 0 8px rgba(255, 255, 255, 0.7);
+      }
+      100% {
+        box-shadow:
+          0 0 18px rgba(255, 235, 120, 1),
+          0 0 34px rgba(255, 165, 0, 1),
+          inset 0 0 14px rgba(255, 255, 255, 0.95);
+      }
+    }
+
     body.overlay-win-open .slot-tile.win-glow::after,
     body.overlay-win-open .slot-tile.winning::after,
+    body.overlay-win-open .slot-tile.scatter-2-win::after,
     body.overlay-win-open .hud-mid-banner.win-effect::after { animation-play-state: paused; }
     @property --win-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
     @keyframes winRingSpin { to { --win-angle: 360deg; } }
@@ -447,7 +496,6 @@
     .spin-img-btn.auto-active { filter: brightness(0.75) saturate(1.4); }
     .spin-img-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .auto-spin-hint { font-size: 12px; height: 18px; line-height: 18px; color: #d8d8d8; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-   
   </style>
 </head>
 <body class="boot-loading">
@@ -708,6 +756,18 @@
     const BOX_SHOW_DELAY_AFTER_ANIM_MS = 1000, REEL_STOP_STEP_MS = 420, SCATTER_ANTICIPATION_EXTRA_MS = 850;
     const ROOM_CAP_ROTATE_MS = 30000, ROOM_ENTER_SPINNER_MS = 1000;
 
+    const INITIAL_BOARD_ROWS_4X5 = [
+      ['s', 's', 's', 's', 's'],
+      ['b', 'w', 'w', 'w', 'b'],
+      ['a', '4', '5', '6', '9'],
+      ['8', '1', '2', '3', '7']
+    ];
+    const INITIAL_BOARD_GRID_4X5 = Array.from({ length: 20 }, (_, idx) => {
+      const col = Math.floor(idx / 4);
+      const row = idx % 4;
+      return INITIAL_BOARD_ROWS_4X5[row][col];
+    });
+
     const GRID_4X5_CELL_INDICES = Array.from({ length: 20 }, (_, i) => i);
     const REEL_COLUMNS_4X5 = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[16,17,18,19]];
 
@@ -767,14 +827,15 @@
     const betInput = $('betInput'), messageEl = $('message'), spinBtn = $('spinBtn'), minusBtn = $('minusBtn'), plusBtn = $('plusBtn');
 
     let socket = null, suppressCloseAlert = false, countdownTimer = null, secondsLeft = 10;
-    let currentUsername = '', currentPassword = '', isLoggedIn = false, pendingRoom = null, queuedSavedFreeSpin = null, isLoadingRoom = false, roomEnterTimer = null;
+    let currentUsername = '', currentPassword = '', isLoggedIn = false, pendingRoom = null, queuedSavedFreeSpinQueue = [], isLoadingRoom = false, roomEnterTimer = null;
     let winGoldRemoveTimer = null, hasCellBg = null, rulePageIndex = 0, onPromotionDoneCallback = null;
     const winCounterState = { timer: null, target: 0, counting: false, el: null, renderFn: null };
     const freeSpinCounterState = { timer: null, target: 0, counting: false, el: null, renderFn: null };
 
     let score = 0, previousScore = 0, lastWinAmount = 0, isSpinning = false, pendingWinBoxLock = false;
     let pendingBottomWinValue = null, pendingBottomMessage = null, pendingBottomMessageType = '';
-    let isFreeSpinMode = false, pendingFreeSpinCount = 0, freeSpinsLeft = 0, freeSpinTotalWin = 0, pendingEndFreeSpinTotalWin = null;
+    let isFreeSpinMode = false, pendingFreeSpinCount = 0, pendingAfterWinFreeSpinCount = 0, pendingAfterWinFreeSpinPrefix = '', freeSpinPopupPrefix = '';
+    let freeSpinsLeft = 0, freeSpinTotalWin = 0, pendingEndFreeSpinTotalWin = null, pendingFreeSpinFinishTotalWin = null;
     let freeSpinNextTimer = null, boxDelayTimer = null, spinInterval = null, spinTimeout = null, reelStopTimers = [];
     let activeBetAmount = 100, autoSpinRemaining = 0, autoSpinNextTimer = null, longPressTimer = null, longPressTriggered = false, ignoreNextSpinClick = false;
     let currentRoundSpinToken = 0, lastHudBannerFile = '', roomTrackEl = null, roomScrollOffset = 0, roomMaxScroll = 0;
@@ -783,6 +844,21 @@
 
     let audioCtx = null, audioUnlocked = false, activeBgSource = null, activeSpinSource = null, activeSpinToken = 0, spinTokenSeq = 0;
     const audioBuffers = new Map(), availableAudioFiles = new Set(), activeSourceNodes = new Set();
+
+    function parseFreeSpinQueueClient(raw) {
+      if (!raw) return [];
+      const trimmed = String(raw).trim();
+      if (!trimmed || trimmed.toUpperCase() === 'N') return [];
+      const out = [];
+      for (const part of trimmed.split(',')) {
+        const m = part.trim().match(/^(\d+)f(\d+)$/i);
+        if (!m) continue;
+        const count = parseInt(m[1], 10);
+        const bet = parseInt(m[2], 10);
+        if (count > 0 && bet > 0) out.push({ count, bet });
+      }
+      return out;
+    }
 
     function applyLoginButtonTextColor() {
       if (btnText) btnText.style.setProperty('color', '#000000', 'important');
@@ -1037,12 +1113,12 @@
 
     function renderGoldRain(container, cls, count, opacityBase, minDur, maxDur) {
       const src = getImageUrl(GOLD_RAIN_IMAGE);
-      container.innerHTML = Array.from({ length: count }, (_, i) => {
-        const size = 20 + (i % 4) * 6;
-        const duration = (minDur + (i % 5) * ((maxDur - minDur) / 5)).toFixed(2);
-        const delay = -((i * 0.65) % duration).toFixed(2);
-        const left = ((i * 37) % 94) + 2;
-        const opacity = (opacityBase + (i % 3) * 0.05).toFixed(2);
+      container.innerHTML = Array.from({ length: count }, () => {
+        const size = Math.round(16 + Math.random() * 20);
+        const duration = (minDur + Math.random() * (maxDur - minDur)).toFixed(2);
+        const delay = (-Math.random() * duration).toFixed(2);
+        const left = (Math.random() * 96).toFixed(2);
+        const opacity = Math.min(1, opacityBase + Math.random() * 0.22).toFixed(2);
         return `<img src="${src}" alt="" class="${cls}" style="width:${size}px;height:${size}px;left:${left}%;opacity:${opacity};animation-duration:${duration}s;animation-delay:${delay}s;">`;
       }).join('');
     }
@@ -1104,10 +1180,11 @@
     function renderAmountMarkup(el, value, unitText, prefix = '') {
       el.innerHTML = `<span class="win-num">${prefix}${Number(value || 0).toLocaleString('en-US')}</span><span class="win-unit">${unitText}</span>`;
     }
-    function animateCounterText(el, targetValue, renderFn, stateObj, { stepSize = 10, tickMs = 28 } = {}) {
+    function animateCounterText(el, targetValue, renderFn, stateObj, { stepSize = 10, tickMs = 28, prefix = '' } = {}) {
       const target = Math.max(0, Math.round(Number(targetValue) || 0));
       if (stateObj.timer) clearTimeout(stateObj.timer);
       stateObj.target = target; stateObj.renderFn = renderFn; stateObj.el = el;
+      stateObj.prefix = prefix;
       if (target === 0) { renderFn(0); stateObj.counting = false; return; }
       let cur = 0; stateObj.counting = true; renderFn(0);
       const tick = () => {
@@ -1120,8 +1197,49 @@
       if (!stateObj.counting) return false;
       if (stateObj.timer) clearTimeout(stateObj.timer);
       stateObj.timer = null; stateObj.counting = false;
-      stateObj.el.innerHTML = `<span class="win-num">${stateObj.target.toLocaleString('en-US')}</span><span class="win-unit">${stateObj === winCounterState ? 'ရရှိပါသည်' : 'free spin ရရှိပါသည်'}</span>`;
+      const prefix = stateObj.prefix || '';
+      stateObj.el.innerHTML = `<span class="win-num">${prefix}${stateObj.target.toLocaleString('en-US')}</span><span class="win-unit">${stateObj === winCounterState ? 'ရရှိပါသည်' : 'free spin ရရှိပါသည်'}</span>`;
       return true;
+    }
+
+    function openFreeSpinAwardOverlay(count, { prefix = '', isInitialTrigger = false } = {}) {
+      pendingFreeSpinCount = count;
+      freeSpinPopupPrefix = prefix;
+      if (isInitialTrigger) {
+        freeSpinTotalWin = 0;
+        pendingEndFreeSpinTotalWin = null;
+        pendingFreeSpinFinishTotalWin = null;
+      }
+      isFreeSpinMode = true;
+      pendingWinBoxLock = true;
+      minusBtn.disabled = plusBtn.disabled = betInput.disabled = true;
+      showOverlay(freeSpinOverlay, 'flex');
+      animateCounterText(
+        freeSpinDesc,
+        count,
+        (v) => renderAmountMarkup(freeSpinDesc, v, 'free spin ရရှိပါသည်', prefix),
+        freeSpinCounterState,
+        { stepSize: 1, tickMs: 65, prefix }
+      );
+    }
+
+    function startNextQueuedFreeSpinEntryIfAny() {
+      if (!queuedSavedFreeSpinQueue.length) return false;
+      const nextEntry = queuedSavedFreeSpinQueue.shift();
+      if (!nextEntry || nextEntry.count <= 0) return false;
+      activeBetAmount = nextEntry.bet;
+      betInput.value = nextEntry.bet;
+      syncLeftStatsDisplay();
+      openFreeSpinAwardOverlay(nextEntry.count, { prefix: '', isInitialTrigger: true });
+      return true;
+    }
+
+    function checkAndStartSavedFreeSpinOnEnter() {
+      if (!isLoggedIn) return false;
+      if (!gameContainer.classList.contains('active')) return false;
+      if (isSpinning || isLoadingRoom || freeSpinsLeft > 0 || isSpinBlockedByBox()) return false;
+      if (!Array.isArray(queuedSavedFreeSpinQueue) || queuedSavedFreeSpinQueue.length === 0) return false;
+      return startNextQueuedFreeSpinEntryIfAny();
     }
 
     function closeWinOverlayAndContinue() {
@@ -1130,19 +1248,63 @@
         const total = pendingEndFreeSpinTotalWin; pendingEndFreeSpinTotalWin = null;
         showFreeSpinTotalWinBoxAfterDelay(total, { forceTotalWinBox: true }); return;
       }
+      if (pendingAfterWinFreeSpinCount > 0) {
+        const award = pendingAfterWinFreeSpinCount;
+        const prefix = pendingAfterWinFreeSpinPrefix || '';
+        const isInitial = prefix !== '+';
+        pendingAfterWinFreeSpinCount = 0;
+        pendingAfterWinFreeSpinPrefix = '';
+        openFreeSpinAwardOverlay(award, { prefix, isInitialTrigger: isInitial });
+        return;
+      }
       flushPendingBottomWinDisplay();
-      if (freeSpinsLeft > 0 && !isSpinning) scheduleNextFreeSpinIfNeeded();
-      else { minusBtn.disabled = plusBtn.disabled = betInput.disabled = false; scheduleNextAutoSpinIfNeeded(); }
+      if (freeSpinsLeft > 0 && !isSpinning) {
+        scheduleNextFreeSpinIfNeeded();
+        return;
+      }
+      if (pendingFreeSpinFinishTotalWin !== null) {
+        const finishedTotal = pendingFreeSpinFinishTotalWin;
+        pendingFreeSpinFinishTotalWin = null;
+        isFreeSpinMode = false;
+        showFreeSpinTotalWinBoxAfterDelay(finishedTotal, { forceTotalWinBox: true });
+        return;
+      }
+      if (startNextQueuedFreeSpinEntryIfAny()) return;
+      minusBtn.disabled = plusBtn.disabled = betInput.disabled = false;
+      scheduleNextAutoSpinIfNeeded();
     }
+
     function closeFreeSpinOverlayAndContinue() {
       stopFxSources(); fadeOutAndHideWinGold(); pendingWinBoxLock = false;
       flushPendingBottomWinDisplay();
-      if (!pendingFreeSpinCount) { hideOverlay(freeSpinOverlay); return; }
-      if (!socket || socket.readyState !== WebSocket.OPEN) {
-        hideOverlay(freeSpinOverlay); alertMessage.textContent = '⚠️ Server သို့ ချိတ်ဆက်မထားပါ!'; showOverlay(alertOverlay, 'flex'); return;
+      const awarded = pendingFreeSpinCount;
+      const wasRetrigger = freeSpinPopupPrefix === '+';
+      pendingFreeSpinCount = 0;
+      freeSpinPopupPrefix = '';
+      hideOverlay(freeSpinOverlay);
+
+      if (!awarded) {
+        if (freeSpinsLeft > 0 && !isSpinning) scheduleNextFreeSpinIfNeeded();
+        else startNextQueuedFreeSpinEntryIfAny();
+        return;
       }
-      const awarded = pendingFreeSpinCount; pendingFreeSpinCount = freeSpinTotalWin = 0; pendingEndFreeSpinTotalWin = null;
-      hideOverlay(freeSpinOverlay); freeSpinsLeft += awarded; isFreeSpinMode = true; syncLeftStatsDisplay(); updateSpinButtonUI();
+
+      if (wasRetrigger) {
+        freeSpinsLeft += awarded;
+        isFreeSpinMode = true;
+        syncLeftStatsDisplay();
+        updateSpinButtonUI();
+        if (!isSpinning) scheduleNextFreeSpinIfNeeded();
+        return;
+      }
+
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        alertMessage.textContent = '⚠️ Server သို့ ချိတ်ဆက်မထားပါ!'; showOverlay(alertOverlay, 'flex'); return;
+      }
+      freeSpinsLeft += awarded;
+      isFreeSpinMode = true;
+      syncLeftStatsDisplay();
+      updateSpinButtonUI();
       socket.send(`spin_b_${currentUsername}@${currentPassword}_free`);
       executeSpinRound({ isFreeRound: true, skipServerSend: true });
     }
@@ -1201,7 +1363,12 @@
       applyCellBg(cell);
       return k;
     }
-    const loadInitialBoardImages = () => cells.forEach((c) => c && renderSymbol(c, pickRandom(NORMAL_SPINNING_SYMBOL_KEYS)));
+    const loadInitialBoardImages = () => {
+      cells.forEach((cell, idx) => {
+        if (!cell) return;
+        renderSymbol(cell, INITIAL_BOARD_GRID_4X5[idx] || '2');
+      });
+    };
 
     function setRulePage(nextIdx) {
       rulePageIndex = ((nextIdx % 2) + 2) % 2;
@@ -1362,7 +1529,7 @@
       if (isSpinning || isLoadingRoom) return;
       if (isLoggedIn) {
         if (roomEnterTimer) clearTimeout(roomEnterTimer);
-        isLoadingRoom = false; hideOverlay(loaderOverlay); stopAutoSpin(); clearFreeSpinState(); queuedSavedFreeSpin = null;
+        isLoadingRoom = false; hideOverlay(loaderOverlay); stopAutoSpin(); clearFreeSpinState(); queuedSavedFreeSpinQueue = [];
         pendingBottomWinValue = pendingBottomMessage = null; pendingBottomMessageType = '';
         stopFxSources(); fadeOutAndHideWinGold(); closeSocketQuietly();
         isLoggedIn = false; currentUsername = ''; currentPassword = ''; lastWinAmount = 0; updateScoreDisplay(0);
@@ -1390,13 +1557,6 @@
     winOverlay.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!finishCounterImmediately(winCounterState)) closeWinOverlayAndContinue(); });
     freeSpinOverlay.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!finishCounterImmediately(freeSpinCounterState)) closeFreeSpinOverlayAndContinue(); });
 
-    function showSavedFreeSpinBoxInRoom(count, bet) {
-      if (!count) return; if (bet > 0) { activeBetAmount = bet; betInput.value = bet; }
-      pendingFreeSpinCount = count; freeSpinTotalWin = 0; pendingEndFreeSpinTotalWin = null; isFreeSpinMode = pendingWinBoxLock = true;
-      syncLeftStatsDisplay(); minusBtn.disabled = plusBtn.disabled = betInput.disabled = true;
-      showOverlay(freeSpinOverlay, 'flex');
-      animateCounterText(freeSpinDesc, count, (v) => renderAmountMarkup(freeSpinDesc, v, 'free spin ရရှိပါသည်'), freeSpinCounterState, { stepSize: 1, tickMs: 65 });
-    }
     function enterRoom() {
       if (isLoadingRoom) return; isLoadingRoom = true; loaderText.textContent = 'ဝင်နေသည်...'; showOverlay(loaderOverlay, 'flex');
       roomEnterTimer = setTimeout(() => {
@@ -1405,7 +1565,7 @@
         pendingBottomWinValue = pendingBottomMessage = null; pendingBottomMessageType = '';
         lastWinAmount = 0; syncLeftStatsDisplay();
         renderRuleModalRows(); showGame(); fitGridInsideFrame(); updateSpinButtonUI(); messageEl.textContent = ''; loadInitialBoardImages();
-        if (queuedSavedFreeSpin) { const s = queuedSavedFreeSpin; queuedSavedFreeSpin = null; showSavedFreeSpinBoxInRoom(s.count, s.bet); }
+        checkAndStartSavedFreeSpinOnEnter();
       }, ROOM_ENTER_SPINNER_MS);
     }
 
@@ -1414,7 +1574,7 @@
       stopAutoSpin(); clearFreeSpinState(); stopFxSources(); fadeOutAndHideWinGold(); clearWinningHighlights(); showLobby();
     });
     alertOkBtn.addEventListener('click', () => {
-      stopAutoSpin(); clearFreeSpinState(); queuedSavedFreeSpin = null; hideOverlay(alertOverlay);
+      stopAutoSpin(); clearFreeSpinState(); queuedSavedFreeSpinQueue = []; hideOverlay(alertOverlay);
       isLoggedIn = false; currentUsername = ''; lastWinAmount = 0; updateScoreDisplay(0); showLobby();
       openLoginModalWithRemember('⚠️ ဆက်သွယ်မှု ပြတ်တောက်သွားပါသည်။');
     });
@@ -1427,7 +1587,16 @@
     }
     function startBgCountdown() {
       secondsLeft = 10; clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => { if (--secondsLeft <= 0) { clearInterval(countdownTimer); closeSocketQuietly(); } }, 1000);
+      countdownTimer = setInterval(() => {
+        if (--secondsLeft <= 0) {
+          clearInterval(countdownTimer);
+          if (!isLoggedIn && loginBtn.disabled) {
+            setLoginLoading(false);
+            loginError.textContent = '⚠️ Connection Timeout (10s)!';
+          }
+          closeSocketQuietly();
+        }
+      }, 1000);
     }
 
     loginBtn.addEventListener('click', () => {
@@ -1441,17 +1610,16 @@
           clearInterval(countdownTimer); const res = String(event.data || '').trim();
           if (res === 'login_wrong') { loginError.textContent = '⚠️ Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။'; setLoginLoading(false); closeSocketQuietly(); }
           else if (res.startsWith('login_')) {
-            const parts = res.split('_'); let finalUser = currentUsername, resumedFree = null;
+            const parts = res.split('_'); let finalUser = currentUsername;
             if (parts.length >= 3) { finalUser = parts[1] || currentUsername; updateScoreDisplay(parseInt(parts[2], 10)); }
-            if (parts.length >= 4 && parts[3] !== 'N') {
-              const m = parts[3].match(/^(\d+)f(\d+)$/i);
-              if (m) resumedFree = { count: parseInt(m[1], 10), bet: parseInt(m[2], 10) };
-            }
+            const rawPattern = parts.length >= 4 ? parts.slice(3).join('_').trim() : '';
+            queuedSavedFreeSpinQueue = (rawPattern && rawPattern.toUpperCase() !== 'N')
+              ? parseFreeSpinQueueClient(rawPattern)
+              : [];
             currentUsername = finalUser; saveCredentials(finalUser, currentPassword); isLoggedIn = true;
             setLoginLoading(false); hideOverlay(loginOverlay); renderUserSlot();
-            if (resumedFree) queuedSavedFreeSpin = resumedFree;
             if (pendingRoom) { pendingRoom = null; enterRoom(); }
-            else if (gameContainer.classList.contains('active') && queuedSavedFreeSpin) { const s = queuedSavedFreeSpin; queuedSavedFreeSpin = null; showSavedFreeSpinBoxInRoom(s.count, s.bet); }
+            else { checkAndStartSavedFreeSpinOnEnter(); }
           } else if (/^(f?spin)(_b)?_/.test(res)) handleServerSpinResponse(res);
         };
         socket.onerror = () => {
@@ -1461,6 +1629,7 @@
         };
         socket.onclose = () => {
           clearInterval(countdownTimer);
+          if (!isLoggedIn) setLoginLoading(false);
           if (suppressCloseAlert) { suppressCloseAlert = false; return; }
           if (isLoggedIn) { alertMessage.textContent = '⚠️ Server Disconnect ဖြစ်သွားပါသည်!'; showOverlay(alertOverlay, 'flex'); }
         };
@@ -1480,14 +1649,25 @@
 
     function clearWinningHighlights() {
       hudMidBannerEl.classList.remove('win-effect');
-      cells.forEach((el) => { if (el) { el.classList.remove('winning', 'win-glow', 'spinning'); el.style.animationDelay = ''; } });
+      cells.forEach((el) => { if (el) { el.classList.remove('winning', 'win-glow', 'scatter-2-win', 'spinning'); el.style.animationDelay = ''; } });
     }
-    function applyShowcaseStyleWinAnim(indices) {
+    function applyShowcaseStyleWinAnim(indices, { isFreeScatter2Win = false } = {}) {
       hudMidBannerEl.classList.remove('win-effect'); void hudMidBannerEl.offsetWidth; hudMidBannerEl.classList.add('win-effect');
+      const scatterSet = new Set();
+      if (isFreeScatter2Win) {
+        cells.forEach((el, i) => {
+          if (el && el.querySelector('img')?.getAttribute('src')?.includes('s.png')) scatterSet.add(i);
+        });
+      }
       indices.forEach((idx, step) => {
         const cell = cells[idx]; if (!cell) return;
-        cell.classList.remove('winning'); void cell.offsetWidth;
-        cell.style.animationDelay = `${(step * 0.14).toFixed(2)}s`; cell.classList.add('win-glow', 'winning');
+        cell.classList.remove('winning', 'scatter-2-win'); void cell.offsetWidth;
+        cell.style.animationDelay = `${(step * 0.14).toFixed(2)}s`;
+        if (isFreeScatter2Win && scatterSet.has(idx)) {
+          cell.classList.add('scatter-2-win');
+        } else {
+          cell.classList.add('win-glow', 'winning');
+        }
       });
     }
     function setAllReelsSpinning(active) {
@@ -1501,7 +1681,7 @@
       });
     }
 
-    function checkWin(gridState) {
+    function checkWin(gridState, { isFreeRound = false } = {}) {
       let winningLines = 0; const winningIndices = new Set();
       for (const sym of REGULAR_SYMBOL_KEYS) {
         const perCol = REEL_COLUMNS_4X5.map((col, ci) => col.filter((idx) => ci === 0 ? gridState[idx] === sym : (gridState[idx] === sym || isWildSymbolKey(gridState[idx]))));
@@ -1514,14 +1694,19 @@
       }
       const sc = gridState.map((v, i) => v === SPECIAL_SYMBOL_KEY ? i : -1).filter((i) => i >= 0);
       const freeSpinAward = sc.length >= 5 ? 20 : sc.length === 4 ? 15 : sc.length === 3 ? 8 : 0;
-      if (sc.length >= 3) { winningLines += 1; sc.forEach((idx) => winningIndices.add(idx)); }
+      const minScatterForWin = isFreeRound ? 2 : 3;
+      if (sc.length >= minScatterForWin) { winningLines += 1; sc.forEach((idx) => winningIndices.add(idx)); }
       return { winningLines, freeSpinAward, scatterCount: sc.length, winningIndices: Array.from(winningIndices) };
     }
 
     function clearFreeSpinState() {
       if (freeSpinCounterState.timer) clearTimeout(freeSpinCounterState.timer);
-      freeSpinCounterState.counting = false; pendingFreeSpinCount = freeSpinsLeft = freeSpinTotalWin = 0;
-      pendingEndFreeSpinTotalWin = null; isFreeSpinMode = pendingWinBoxLock = false;
+      freeSpinCounterState.counting = false;
+      pendingFreeSpinCount = pendingAfterWinFreeSpinCount = freeSpinsLeft = freeSpinTotalWin = 0;
+      pendingAfterWinFreeSpinPrefix = '';
+      freeSpinPopupPrefix = '';
+      pendingEndFreeSpinTotalWin = pendingFreeSpinFinishTotalWin = null;
+      isFreeSpinMode = pendingWinBoxLock = false;
       clearTimeout(freeSpinNextTimer); clearTimeout(boxDelayTimer); hideOverlay(freeSpinOverlay);
       syncLeftStatsDisplay(); updateSpinButtonUI();
     }
@@ -1536,7 +1721,10 @@
       });
     }
     function triggerBigWinPopup(winAmount, { isFreeRoundWin = false } = {}) {
-      stopAutoSpin(); if (!isFreeRoundWin) minusBtn.disabled = plusBtn.disabled = betInput.disabled = false;
+      if (!isFreeRoundWin) {
+        stopAutoSpin();
+        minusBtn.disabled = plusBtn.disabled = betInput.disabled = false;
+      }
       scheduleBoxAfterSpinStops(() => {
         setWinOverlayTitle(winAmount, activeBetAmount); showOverlay(winOverlay, 'flex');
         animateCounterText(winAmountText, winAmount, (v) => renderAmountMarkup(winAmountText, v, 'ရရှိပါသည်'), winCounterState);
@@ -1568,7 +1756,9 @@
       if (!document.body.classList.contains('game-active') || isSpinning || isSpinBlockedByBox()) return;
       if (!isFreeRound) {
         const validBet = validateBetBeforeSpin(); if (!validBet) { stopAutoSpin(); return; }
-        activeBetAmount = validBet; isFreeSpinMode = false; freeSpinTotalWin = 0; pendingEndFreeSpinTotalWin = null;
+        activeBetAmount = validBet; isFreeSpinMode = false; freeSpinTotalWin = 0;
+        pendingEndFreeSpinTotalWin = pendingFreeSpinFinishTotalWin = null;
+        pendingAfterWinFreeSpinCount = 0; pendingAfterWinFreeSpinPrefix = '';
       } else isFreeSpinMode = true;
 
       pendingBottomWinValue = pendingBottomMessage = null; pendingBottomMessageType = '';
@@ -1598,13 +1788,19 @@
 
     const scheduleNextFreeSpinIfNeeded = () => {
       if (pendingWinBoxLock || isSpinBlockedByBox()) return;
-      if (freeSpinsLeft <= 0) { isFreeSpinMode = false; minusBtn.disabled = plusBtn.disabled = betInput.disabled = false; syncLeftStatsDisplay(); updateSpinButtonUI(); return; }
+      if (freeSpinsLeft <= 0) {
+        isFreeSpinMode = false;
+        if (startNextQueuedFreeSpinEntryIfAny()) return;
+        minusBtn.disabled = plusBtn.disabled = betInput.disabled = false;
+        syncLeftStatsDisplay(); updateSpinButtonUI(); return;
+      }
       clearTimeout(freeSpinNextTimer);
       freeSpinNextTimer = setTimeout(() => { if (freeSpinsLeft > 0 && !isSpinning && !isSpinBlockedByBox()) executeSpinRound({ isFreeRound: true }); }, 750);
     };
     const scheduleNextAutoSpinIfNeeded = () => {
       if (pendingWinBoxLock || isSpinBlockedByBox()) return;
       if (freeSpinsLeft > 0) { scheduleNextFreeSpinIfNeeded(); return; }
+      if (startNextQueuedFreeSpinEntryIfAny()) return;
       if (autoSpinRemaining <= 0 || score < 100 || (parseInt(betInput.value, 10) || 100) > score) { stopAutoSpin(); minusBtn.disabled = plusBtn.disabled = betInput.disabled = false; return; }
       clearTimeout(autoSpinNextTimer);
       autoSpinNextTimer = setTimeout(() => { if (autoSpinRemaining > 0 && !isSpinning && !isSpinBlockedByBox()) { autoSpinRemaining--; updateSpinButtonUI(); executeSpinRound(); } }, 650);
@@ -1648,23 +1844,17 @@
 
       const finalize = () => {
         clearInterval(spinInterval); spinInterval = null; setAllReelsSpinning(false); stopSpinOnly(roundToken);
-        const { winningLines, freeSpinAward, scatterCount, winningIndices } = checkWin(finalGrid);
+        const { winningLines, freeSpinAward, scatterCount, winningIndices } = checkWin(finalGrid, { isFreeRound: wasFree });
         const retrigger = wasFree ? (scatterCount >= 5 ? 20 : scatterCount === 4 ? 15 : scatterCount === 3 ? 8 : scatterCount === 2 ? 5 : 0) : 0;
-        if (wasFree && retrigger > 0) freeSpinsLeft += retrigger;
-        if (wasFree && freeSpinsLeft <= 0) isFreeSpinMode = false;
         let winAmount = 0;
         if (!isNaN(newGold)) { winAmount = Math.max(0, newGold - (wasFree ? previousScore : previousScore - activeBetAmount)); updateScoreDisplay(newGold); }
         if (wasFree) freeSpinTotalWin += winAmount;
 
         const isBig = isBigWinAmount(winAmount);
-        const willShowWinBox = winningLines > 0 && (
-          (!wasFree && freeSpinAward > 0) ||
-          isBig ||
-          (wasFree && freeSpinsLeft <= 0)
-        );
+        const willShowWinBox = (!wasFree && winningLines > 0 && isBig) || (wasFree && freeSpinsLeft <= 0);
         const statusText = winningLines > 0
-          ? (wasFree ? `FS ${freeSpinsLeft}${retrigger > 0 ? ` (+${retrigger})` : ''} | +${winAmount} (${freeSpinTotalWin}) | ${winningLines} ways` : `WIN +${winAmount} (${winningLines} ways)`)
-          : (wasFree ? `FS ${freeSpinsLeft}${retrigger > 0 ? ` (+${retrigger})` : ''} | (${freeSpinTotalWin})` : 'ထပ်မံကြိုးစားပါ');
+          ? (wasFree ? `FS ${freeSpinsLeft + retrigger}${retrigger > 0 ? ` (+${retrigger})` : ''} | +${winAmount} (${freeSpinTotalWin}) | ${winningLines} ways` : `WIN +${winAmount} (${winningLines} ways)`)
+          : (wasFree ? `FS ${freeSpinsLeft + retrigger}${retrigger > 0 ? ` (+${retrigger})` : ''} | (${freeSpinTotalWin})` : 'ထပ်မံကြိုးစားပါ');
         const statusType = winningLines > 0 || wasFree ? 'win' : '';
 
         if (willShowWinBox) {
@@ -1678,25 +1868,50 @@
         syncLeftStatsDisplay(); isSpinning = false; updateSpinButtonUI();
 
         if (winningLines > 0) {
-          applyShowcaseStyleWinAnim(winningIndices);
-          const willBox = (!wasFree && freeSpinAward > 0) || isBig;
-          if (willBox || (wasFree && retrigger > 0)) { pendingWinBoxLock = true; stopAutoSpin(); }
+          applyShowcaseStyleWinAnim(winningIndices, { isFreeScatter2Win: wasFree && scatterCount === 2 });
+          const willBlockForOverlay = (!wasFree && (freeSpinAward > 0 || isBig)) || (wasFree && (isBig || retrigger > 0 || freeSpinsLeft <= 0));
+          if (willBlockForOverlay) { pendingWinBoxLock = true; stopAutoSpin(); }
 
           if (!wasFree && freeSpinAward > 0) {
-            pendingFreeSpinCount = freeSpinAward; freeSpinTotalWin = 0; pendingEndFreeSpinTotalWin = null;
             minusBtn.disabled = plusBtn.disabled = betInput.disabled = true;
-            scheduleBoxAfterSpinStops(() => { showOverlay(freeSpinOverlay, 'flex'); animateCounterText(freeSpinDesc, freeSpinAward, (v) => renderAmountMarkup(freeSpinDesc, v, 'free spin ရရှိပါသည်'), freeSpinCounterState, { stepSize: 1, tickMs: 65 }); });
+            if (isBig) {
+              pendingAfterWinFreeSpinCount = freeSpinAward;
+              pendingAfterWinFreeSpinPrefix = '';
+              triggerBigWinPopup(winAmount, { isFreeRoundWin: false });
+            } else {
+              scheduleBoxAfterSpinStops(() => openFreeSpinAwardOverlay(freeSpinAward, { prefix: '', isInitialTrigger: true }));
+            }
             return;
           }
           if (wasFree) {
             if (freeSpinsLeft > 0) {
-              if (isBig) triggerBigWinPopup(winAmount, { isFreeRoundWin: true });
-              else if (retrigger > 0) scheduleBoxAfterSpinStops(() => { showOverlay(freeSpinOverlay, 'flex'); animateCounterText(freeSpinDesc, retrigger, (v) => renderAmountMarkup(freeSpinDesc, v, 'free spin ရရှိပါသည်', '+'), freeSpinCounterState, { stepSize: 1, tickMs: 65 }); });
-              else scheduleNextFreeSpinIfNeeded();
+              if (isBig) {
+                if (retrigger > 0) {
+                  pendingAfterWinFreeSpinCount = retrigger;
+                  pendingAfterWinFreeSpinPrefix = '+';
+                }
+                triggerBigWinPopup(winAmount, { isFreeRoundWin: true });
+              } else if (retrigger > 0) {
+                scheduleBoxAfterSpinStops(() => openFreeSpinAwardOverlay(retrigger, { prefix: '+', isInitialTrigger: false }));
+              } else {
+                scheduleNextFreeSpinIfNeeded();
+              }
             } else {
-              const finished = freeSpinTotalWin; isFreeSpinMode = false; freeSpinTotalWin = 0;
-              if (isBig) { pendingEndFreeSpinTotalWin = finished; triggerBigWinPopup(winAmount, { isFreeRoundWin: true }); }
-              else showFreeSpinTotalWinBoxAfterDelay(finished, { forceTotalWinBox: true });
+              const finished = freeSpinTotalWin;
+              freeSpinTotalWin = 0;
+              if (retrigger > 0) {
+                pendingAfterWinFreeSpinCount = retrigger;
+                pendingAfterWinFreeSpinPrefix = '+';
+                isFreeSpinMode = true;
+              } else {
+                isFreeSpinMode = false;
+              }
+              if (isBig) {
+                pendingFreeSpinFinishTotalWin = finished;
+                triggerBigWinPopup(winAmount, { isFreeRoundWin: true });
+              } else {
+                showFreeSpinTotalWinBoxAfterDelay(finished, { forceTotalWinBox: true });
+              }
             }
             return;
           }
@@ -1704,9 +1919,21 @@
         } else {
           if (wasFree) {
             if (freeSpinsLeft > 0) {
-              if (retrigger > 0) scheduleBoxAfterSpinStops(() => { showOverlay(freeSpinOverlay, 'flex'); animateCounterText(freeSpinDesc, retrigger, (v) => renderAmountMarkup(freeSpinDesc, v, 'free spin ရရှိပါသည်', '+'), freeSpinCounterState, { stepSize: 1, tickMs: 65 }); });
+              if (retrigger > 0) scheduleBoxAfterSpinStops(() => openFreeSpinAwardOverlay(retrigger, { prefix: '+', isInitialTrigger: false }));
               else scheduleNextFreeSpinIfNeeded();
-            } else { const finished = freeSpinTotalWin; isFreeSpinMode = false; freeSpinTotalWin = 0; showFreeSpinTotalWinBoxAfterDelay(finished, { forceTotalWinBox: true }); }
+            } else {
+              const finished = freeSpinTotalWin;
+              freeSpinTotalWin = 0;
+              if (retrigger > 0) {
+                pendingAfterWinFreeSpinCount = retrigger;
+                pendingAfterWinFreeSpinPrefix = '+';
+                isFreeSpinMode = true;
+                showFreeSpinTotalWinBoxAfterDelay(finished, { forceTotalWinBox: true });
+              } else {
+                isFreeSpinMode = false;
+                showFreeSpinTotalWinBoxAfterDelay(finished, { forceTotalWinBox: true });
+              }
+            }
             return;
           }
           scheduleNextAutoSpinIfNeeded();
