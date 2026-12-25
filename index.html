@@ -753,7 +753,7 @@
     const SYM_10_KEY = 'a', SYM_11_KEY = 'b';
     const BOARD_BG_FILE = 'board_bg.png', CELL_BG_FILE = 'cell_bg.png', HUD_MID_BANNER_FILE = 'icon.png';
     const SAVED_USER_KEY = 'mini_buffalo_remember_user_v1', SAVED_PASS_KEY = 'mini_buffalo_remember_pass_v1';
-    const BOX_SHOW_DELAY_AFTER_ANIM_MS = 1000, REEL_STOP_STEP_MS = 420, SCATTER_ANTICIPATION_EXTRA_MS = 850;
+    const BOX_SHOW_DELAY_AFTER_ANIM_MS = 1000, REEL_STOP_STEP_MS = 400, SCATTER_ANTICIPATION_EXTRA_MS = 800;
     const ROOM_CAP_ROTATE_MS = 30000, ROOM_ENTER_SPINNER_MS = 1000;
 
     const INITIAL_BOARD_ROWS_4X5 = [
@@ -1814,7 +1814,7 @@
         syncLeftStatsDisplay(); updateSpinButtonUI(); return;
       }
       clearTimeout(freeSpinNextTimer);
-      freeSpinNextTimer = setTimeout(() => { if (freeSpinsLeft > 0 && !isSpinning && !isSpinBlockedByBox()) executeSpinRound({ isFreeRound: true }); }, 750);
+      freeSpinNextTimer = setTimeout(() => { if (freeSpinsLeft > 0 && !isSpinning && !isSpinBlockedByBox()) executeSpinRound({ isFreeRound: true }); }, 800);
     };
     const scheduleNextAutoSpinIfNeeded = () => {
       if (pendingWinBoxLock || isSpinBlockedByBox()) return;
@@ -1822,7 +1822,7 @@
       if (startNextQueuedFreeSpinEntryIfAny()) return;
       if (autoSpinRemaining <= 0 || score < 100 || (parseInt(betInput.value, 10) || 100) > score) { stopAutoSpin(); minusBtn.disabled = plusBtn.disabled = betInput.disabled = false; return; }
       clearTimeout(autoSpinNextTimer);
-      autoSpinNextTimer = setTimeout(() => { if (autoSpinRemaining > 0 && !isSpinning && !isSpinBlockedByBox()) { autoSpinRemaining--; updateSpinButtonUI(); executeSpinRound(); } }, 650);
+      autoSpinNextTimer = setTimeout(() => { if (autoSpinRemaining > 0 && !isSpinning && !isSpinBlockedByBox()) { autoSpinRemaining--; updateSpinButtonUI(); executeSpinRound(); } }, 800);
     };
 
     spinBtn.addEventListener('pointerdown', (e) => {
@@ -1963,7 +1963,7 @@
       for (let r = 0; r < REEL_COLUMNS_4X5.length; r++) {
         delays.push(d);
         scCount += REEL_COLUMNS_4X5[r].filter((idx) => gridString.charAt(idx) === SPECIAL_SYMBOL_KEY).length;
-        d += REEL_STOP_STEP_MS + ((scCount === 2 || scCount === 3) && r + 1 < REEL_COLUMNS_4X5.length ? SCATTER_ANTICIPATION_EXTRA_MS : 0);
+        d += REEL_STOP_STEP_MS + ((scCount >= 2 && scCount <= 4) && r + 1 < REEL_COLUMNS_4X5.length ? SCATTER_ANTICIPATION_EXTRA_MS : 0);
       }
       delays.forEach((delay, r) => reelStopTimers.push(setTimeout(() => {
         stopSingleReel(r, gridString, finalGrid, wasFree);
