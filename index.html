@@ -53,7 +53,9 @@
       width: var(--stage-w);
       height: var(--stage-h);
       transform: translate(-50%, -50%) rotate(var(--stage-rot)) scale(var(--stage-scale));
+      -webkit-transform: translate(-50%, -50%) rotate(var(--stage-rot)) scale(var(--stage-scale));
       transform-origin: center center;
+      -webkit-transform-origin: center center;
       background: #000000;
       overflow: hidden;
       display: grid;
@@ -71,27 +73,36 @@
 
     .gold-bg-layer, .win-gold-layer {
       position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden;
-      pointer-events: none; contain: strict; transform: translateZ(0);
+      pointer-events: none; contain: strict; transform: translateZ(0); -webkit-transform: translateZ(0);
     }
     .gold-bg-layer { z-index: 1; }
-    .gold-bg-layer.paused .falling-gold { animation-play-state: paused; }
+    .gold-bg-layer.paused .falling-gold { animation-play-state: paused; -webkit-animation-play-state: paused; }
     .win-gold-layer { z-index: 215; display: none; opacity: 0.85; transition: opacity 0.45s ease-out; }
     .win-gold-layer.fading-out { opacity: 0; }
 
     .falling-gold, .win-falling-gold {
       position: absolute; top: -12%; object-fit: contain; pointer-events: none;
-      will-change: transform; backface-visibility: hidden;
+      will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden;
       animation-timing-function: linear; animation-iteration-count: infinite;
+      -webkit-animation-timing-function: linear; -webkit-animation-iteration-count: infinite;
     }
-    .falling-gold { animation-name: goldFall; }
-    .win-falling-gold { animation-name: winGoldFall; }
+    .falling-gold { animation-name: goldFall; -webkit-animation-name: goldFall; }
+    .win-falling-gold { animation-name: winGoldFall; -webkit-animation-name: winGoldFall; }
     @keyframes goldFall {
       0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
       100% { transform: translate3d(0, 114vh, 0) rotate(360deg); }
     }
+    @-webkit-keyframes goldFall {
+      0% { -webkit-transform: translate3d(0, -14vh, 0) rotate(0deg); }
+      100% { -webkit-transform: translate3d(0, 114vh, 0) rotate(360deg); }
+    }
     @keyframes winGoldFall {
       0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
       100% { transform: translate3d(0, 114vh, 0) rotate(540deg); }
+    }
+    @-webkit-keyframes winGoldFall {
+      0% { -webkit-transform: translate3d(0, -14vh, 0) rotate(0deg); }
+      100% { -webkit-transform: translate3d(0, 114vh, 0) rotate(540deg); }
     }
 
     .landscape-stage > :not(.page-bg-layer):not(.gold-bg-layer):not(.win-gold-layer):not(.loader-overlay):not(.login-overlay):not(.win-overlay):not(.free-spin-overlay):not(.rule-overlay):not(.alert-overlay):not(.auto-spin-overlay):not(.splash-loader-overlay):not(.promo-overlay):not(.contact-picker-overlay) {
@@ -111,6 +122,7 @@
     body.win-box-active .game-bottom-section,
     body.win-box-active .page-bg-layer {
       filter: blur(5px) brightness(0.62);
+      -webkit-filter: blur(5px) brightness(0.62);
       transition: filter 0.16s ease;
     }
 
@@ -139,7 +151,7 @@
     .contact-picker-box {
       background-color: #151515; border: 2px solid #FFCC00; border-radius: 12px; padding: 20px; width: 100%; max-width: 340px;
       display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 0 20px rgba(255, 204, 0, 0.35);
-      text-align: center; position: relative; transform: scale(1.5);
+      text-align: center; position: relative; transform: scale(1.5); -webkit-transform: scale(1.5);
     }
     .contact-picker-title { color: #FFCC00; font-size: 1.15rem; font-weight: bold; padding: 0 18px; }
     .contact-picker-actions { width: 100%; display: flex; flex-direction: column; gap: 9px; }
@@ -177,13 +189,19 @@
       background: linear-gradient(180deg, rgba(24, 20, 12, 0.9), rgba(10, 10, 10, 0.94));
       border: 1.5px solid rgba(255, 204, 0, 0.55); display: flex; align-items: center; flex-shrink: 0;
     }
-    .lobby-symbol-track { display: flex; align-items: center; gap: 14px; padding: 0 14px; width: max-content; will-change: transform; animation: symbolStripScroll 18s linear infinite; }
+    .lobby-symbol-track {
+      display: flex; align-items: center; gap: 14px; padding: 0 14px; width: max-content;
+      will-change: transform;
+      animation: symbolStripScroll 18s linear infinite;
+      -webkit-animation: symbolStripScroll 18s linear infinite;
+    }
     .lobby-symbol-chip {
       width: 126px; height: 84px; border-radius: 12px; background: rgba(255, 204, 0, 0.08);
       border: 1px solid rgba(255, 204, 0, 0.35); padding: 5px; flex-shrink: 0; overflow: hidden;
     }
     .lobby-symbol-chip img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; pointer-events: none; }
     @keyframes symbolStripScroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+    @-webkit-keyframes symbolStripScroll { 0% { -webkit-transform: translate3d(0, 0, 0); } 100% { -webkit-transform: translate3d(-50%, 0, 0); } }
 
     .room-list {
       list-style: none; position: relative; width: 100%; flex: 1 1 auto; min-height: 0;
@@ -192,7 +210,8 @@
     .room-list.dragging { cursor: grabbing; }
     .room-track {
       display: flex; flex-direction: row; align-items: stretch; gap: 14px; height: 100%; width: max-content;
-      transform: translate3d(0, 0, 0); will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .room-track.no-anim { transition: none; }
     .room-item {
@@ -201,9 +220,9 @@
       display: flex; align-items: center; justify-content: center;
     }
     .room-count-badge {
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 5px 18px;
-      border-radius: 999px; background: rgba(26, 21, 11, 0.9); border: 2px solid #FFCC00; color: #FFCC00;
-      font-size: 19px; font-weight: 900; white-space: nowrap;
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); -webkit-transform: translateX(-50%);
+      z-index: 2; padding: 5px 18px; border-radius: 999px; background: rgba(26, 21, 11, 0.9);
+      border: 2px solid #FFCC00; color: #FFCC00; font-size: 19px; font-weight: 900; white-space: nowrap;
     }
     .room-thumb { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
@@ -240,11 +259,35 @@
       padding: 20px; width: 100%; max-width: 380px;
       display: flex; flex-direction: column; align-items: center;
       box-shadow: 0 0 20px rgba(255, 204, 0, 0.35); text-align: center; position: relative;
-      transform: scale(1.5);
+      transform: scale(1.5); -webkit-transform: scale(1.5);
+      isolation: isolate;
     }
     .loader-box { gap: 12px; padding: 22px 18px; }
-    .loader-spinner { width: 48px; height: 48px; border: 4px solid rgba(255, 204, 0, 0.22); border-top: 4px solid #FFCC00; border-right: 4px solid #ff8800; border-radius: 50%; animation: loaderSpin 0.75s linear infinite; }
-    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+
+    /* iOS Safari / WebKit safe spinner */
+    .loader-spinner {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 204, 0, 0.25);
+      border-top-color: #FFCC00;
+      -webkit-transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      will-change: transform;
+      -webkit-animation: loaderSpin 0.75s linear infinite;
+      animation: loaderSpin 0.75s linear infinite;
+    }
+    @-webkit-keyframes loaderSpin {
+      0% { -webkit-transform: translate3d(0, 0, 0) rotate(0deg); }
+      100% { -webkit-transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
+    @keyframes loaderSpin {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      100% { transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
     .loader-text { color: #FFCC00; font-size: 0.98rem; font-weight: bold; }
 
     .close-login-btn, .close-auto-btn { position: absolute; top: 10px; right: 12px; background: none; border: none; color: #888888; font-size: 1.2rem; cursor: pointer; }
@@ -273,13 +316,21 @@
     .win-box, .free-spin-box {
       background: transparent; border: none; padding: 18px 24px; max-width: 94%;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      text-align: center; transform: scale(1.35);
+      text-align: center; transform: scale(1.35); -webkit-transform: scale(1.35);
     }
-    .win-box.box-zoom-in, .free-spin-box.box-zoom-in { animation: boxEntranceZoomOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .win-box.box-zoom-in, .free-spin-box.box-zoom-in {
+      animation: boxEntranceZoomOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      -webkit-animation: boxEntranceZoomOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     @keyframes boxEntranceZoomOut {
       0% { opacity: 0; transform: scale(2.05); }
       65% { opacity: 1; transform: scale(1.24); }
       100% { opacity: 1; transform: scale(1.35); }
+    }
+    @-webkit-keyframes boxEntranceZoomOut {
+      0% { opacity: 0; -webkit-transform: scale(2.05); }
+      65% { opacity: 1; -webkit-transform: scale(1.24); }
+      100% { opacity: 1; -webkit-transform: scale(1.35); }
     }
     .win-box .win-title {
       font-size: 2.85rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #FFCC00;
@@ -326,7 +377,8 @@
 
     .alert-box {
       background-color: #1a1a1a; border: 2px solid #EF5350; border-radius: 12px; padding: 20px; width: 100%; max-width: 340px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; transform: scale(1.5);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      transform: scale(1.5); -webkit-transform: scale(1.5);
     }
     .alert-title { color: #EF5350; font-size: 1.15rem; font-weight: bold; margin-bottom: 8px; }
     .alert-message { font-size: 0.95rem; color: #dddddd; margin-bottom: 15px; }
@@ -338,8 +390,28 @@
     .auto-count-btn { background-color: #222222; color: #ffffff; border: 1.5px solid #FFCC00; border-radius: 8px; padding: 12px 0; font-size: 1.05rem; font-weight: bold; cursor: pointer; }
     .auto-count-btn:hover { background-color: #FFCC00; color: #000000; }
 
-    .spinner { width: 16px; height: 16px; border: 3px solid #000; border-top: 3px solid transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Login button inline spinner (WebKit safe) */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 0, 0, 0.25);
+      border-top-color: #000000;
+      -webkit-transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0);
+      -webkit-animation: spin 0.8s linear infinite;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    @-webkit-keyframes spin {
+      0% { -webkit-transform: translate3d(0, 0, 0) rotate(0deg); }
+      100% { -webkit-transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
+    @keyframes spin {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      100% { transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
 
     .game-container { grid-column: 1; grid-row: 1; width: 100%; height: 100%; display: none; overflow: hidden; }
     .game-container.active { display: flex; }
@@ -369,18 +441,30 @@
       display: flex; justify-content: center; align-items: center; overflow: hidden;
     }
     .slot-tile img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; position: relative; z-index: 2; }
-    .slot-tile.spinning { animation: pulse 0.1s infinite alternate; }
-    .slot-tile.win-glow, .slot-tile.winning { z-index: 3; animation: showcaseBouncePulse 1.15s ease-in-out infinite; }
+    .slot-tile.spinning { animation: pulse 0.1s infinite alternate; -webkit-animation: pulse 0.1s infinite alternate; }
+    .slot-tile.win-glow, .slot-tile.winning {
+      z-index: 3;
+      animation: showcaseBouncePulse 1.15s ease-in-out infinite;
+      -webkit-animation: showcaseBouncePulse 1.15s ease-in-out infinite;
+    }
+    /* iOS WebKit safe win glow (avoids conic-gradient + mask-composite half-clipping) */
     .slot-tile.win-glow::after, .slot-tile.winning::after {
-      content: ""; position: absolute; inset: 1px; border-radius: 11px; padding: 3.5px;
-      background: conic-gradient(from var(--win-angle, 0deg), rgba(255, 204, 0, 0.08) 0deg, rgba(255, 204, 0, 0.22) 95deg, rgba(255, 204, 0, 0.55) 185deg, #ffcc00 255deg, #fff4b8 305deg, #ffffff 332deg, rgba(255, 204, 0, 0.08) 360deg);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 4; animation: winRingSpin 1.25s linear infinite;
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 11px;
+      border: 3px solid #ffcc00;
+      box-shadow: 0 0 14px rgba(255, 204, 0, 0.9), inset 0 0 10px rgba(255, 244, 184, 0.55);
+      pointer-events: none;
+      z-index: 4;
+      animation: winBorderPulse 1.1s ease-in-out infinite alternate;
+      -webkit-animation: winBorderPulse 1.1s ease-in-out infinite alternate;
     }
 
     .slot-tile.scatter-2-win {
       z-index: 6;
       animation: scatter2Bounce 0.6s ease-in-out infinite alternate;
+      -webkit-animation: scatter2Bounce 0.6s ease-in-out infinite alternate;
     }
     .slot-tile.scatter-2-win::after {
       content: "SCATTER x2";
@@ -389,9 +473,6 @@
       padding: 0;
       border-radius: 12px;
       border: 2.5px solid #fff2a6;
-      background: none;
-      -webkit-mask: none;
-      mask: none;
       box-shadow:
         0 0 14px rgba(255, 215, 0, 1),
         0 0 28px rgba(255, 130, 0, 0.95),
@@ -409,15 +490,35 @@
       pointer-events: none;
       z-index: 5;
       animation: scatter2BadgeGlow 0.55s ease-in-out infinite alternate;
+      -webkit-animation: scatter2BadgeGlow 0.55s ease-in-out infinite alternate;
     }
     .slot-tile.scatter-2-win img {
       filter: brightness(1.38) drop-shadow(0 0 10px #ffd700);
+      -webkit-filter: brightness(1.38) drop-shadow(0 0 10px #ffd700);
     }
     @keyframes scatter2Bounce {
       0% { transform: scale(1.02); }
       100% { transform: scale(1.09); }
     }
+    @-webkit-keyframes scatter2Bounce {
+      0% { -webkit-transform: scale(1.02); }
+      100% { -webkit-transform: scale(1.09); }
+    }
     @keyframes scatter2BadgeGlow {
+      0% {
+        box-shadow:
+          0 0 10px rgba(255, 215, 0, 0.9),
+          0 0 20px rgba(255, 120, 0, 0.8),
+          inset 0 0 8px rgba(255, 255, 255, 0.7);
+      }
+      100% {
+        box-shadow:
+          0 0 18px rgba(255, 235, 120, 1),
+          0 0 34px rgba(255, 165, 0, 1),
+          inset 0 0 14px rgba(255, 255, 255, 0.95);
+      }
+    }
+    @-webkit-keyframes scatter2BadgeGlow {
       0% {
         box-shadow:
           0 0 10px rgba(255, 215, 0, 0.9),
@@ -435,11 +536,22 @@
     body.overlay-win-open .slot-tile.win-glow::after,
     body.overlay-win-open .slot-tile.winning::after,
     body.overlay-win-open .slot-tile.scatter-2-win::after,
-    body.overlay-win-open .hud-mid-banner.win-effect::after { animation-play-state: paused; }
-    @property --win-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-    @keyframes winRingSpin { to { --win-angle: 360deg; } }
+    body.overlay-win-open .hud-mid-banner.win-effect::after {
+      animation-play-state: paused;
+      -webkit-animation-play-state: paused;
+    }
+    @keyframes winBorderPulse {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+    @-webkit-keyframes winBorderPulse {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
     @keyframes pulse { 0% { transform: scale(0.97); opacity: 0.85; } 100% { transform: scale(1.02); opacity: 1; } }
+    @-webkit-keyframes pulse { 0% { -webkit-transform: scale(0.97); opacity: 0.85; } 100% { -webkit-transform: scale(1.02); opacity: 1; } }
     @keyframes showcaseBouncePulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.04); } }
+    @-webkit-keyframes showcaseBouncePulse { 0%, 100% { -webkit-transform: translateY(0) scale(1); } 50% { -webkit-transform: translateY(-2px) scale(1.04); } }
 
     .game-left-bottom-stats {
       width: 100%; height: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center;
@@ -468,14 +580,25 @@
 
     .hud-mid-banner { flex: 1 1 auto; width: 244px; height: 244px; max-width: 244px; max-height: 244px; margin: auto; display: flex; align-items: center; justify-content: center; padding: 6px; position: relative; border-radius: 14px; }
     .hud-mid-banner img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; position: relative; z-index: 2; }
-    .hud-mid-banner.win-effect { background: radial-gradient(circle, rgba(255, 204, 0, 0.26) 0%, rgba(255, 136, 0, 0.08) 60%, transparent 78%); animation: hudBannerWinPulse 1.15s ease-in-out infinite; }
+    .hud-mid-banner.win-effect {
+      background: radial-gradient(circle, rgba(255, 204, 0, 0.26) 0%, rgba(255, 136, 0, 0.08) 60%, transparent 78%);
+      animation: hudBannerWinPulse 1.15s ease-in-out infinite;
+      -webkit-animation: hudBannerWinPulse 1.15s ease-in-out infinite;
+    }
     .hud-mid-banner.win-effect::after {
-      content: ""; position: absolute; inset: 1px; border-radius: 14px; padding: 3.5px;
-      background: conic-gradient(from var(--win-angle, 0deg), rgba(255, 204, 0, 0.08) 0deg, rgba(255, 204, 0, 0.22) 95deg, rgba(255, 204, 0, 0.55) 185deg, #ffcc00 255deg, #fff4b8 305deg, #ffffff 332deg, rgba(255, 204, 0, 0.08) 360deg);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 4; animation: winRingSpin 1.25s linear infinite;
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 14px;
+      border: 3px solid #ffcc00;
+      box-shadow: 0 0 18px rgba(255, 204, 0, 0.85), inset 0 0 10px rgba(255, 244, 184, 0.45);
+      pointer-events: none;
+      z-index: 4;
+      animation: winBorderPulse 1.1s ease-in-out infinite alternate;
+      -webkit-animation: winBorderPulse 1.1s ease-in-out infinite alternate;
     }
     @keyframes hudBannerWinPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @-webkit-keyframes hudBannerWinPulse { 0%, 100% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.04); } }
 
     .bet-container { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
     .bet-label { font-size: 15px; color: #FFCC00; font-weight: bold; }
@@ -492,7 +615,7 @@
     .message.error { color: #EF5350; }
     .spin-img-btn { background: transparent; border: none; width: 100%; height: 118px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
     .spin-img-btn img { width: 100%; height: 118px; object-fit: fill; pointer-events: none; }
-    .spin-img-btn.auto-active { filter: brightness(0.75) saturate(1.4); }
+    .spin-img-btn.auto-active { filter: brightness(0.75) saturate(1.4); -webkit-filter: brightness(0.75) saturate(1.4); }
     .spin-img-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .auto-spin-hint { font-size: 12px; height: 18px; line-height: 18px; color: #d8d8d8; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
   </style>
