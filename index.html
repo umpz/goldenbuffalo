@@ -184,7 +184,6 @@
     .lobby-header-row { width: 100%; height: 68px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .lobby-title-img { max-width: min(560px, 100%); max-height: 100%; object-fit: contain; pointer-events: none; }
 
-    /* Lobby symbol swipe strip */
     .swipe-strip-viewport {
       width: 100%; overflow: hidden; border-radius: 14px;
       background: linear-gradient(180deg, rgba(24, 20, 12, 0.92), rgba(10, 10, 10, 0.96));
@@ -268,7 +267,6 @@
       isolation: isolate;
     }
 
-    /* Classic circular loading spinner only */
     .loader-box {
       background-color: #151515; border: 2px solid #FFCC00; border-radius: 12px;
       padding: 26px 32px;
@@ -813,6 +811,9 @@
     const SERVER_UNREACHABLE_MSG = '⚠️ server သို့ချိတ်ဆက်မရပါ';
     const IMAGE_FOLDER = 'image';
     const AUDIO_FOLDER = 'audio';
+    const VERSION_MANIFEST_PATH = 'version.json';
+    const SAVED_ASSET_VERSION_KEY = 'mini_buffalo_asset_version_v1';
+    const DEFAULT_ASSET_VERSION = 'v1';
     const PROMOTION_IMAGE_PATH = 'promotion/p.png';
     const FALLBACK_IMAGE = 'image/default.png';
     const GOLD_RAIN_IMAGE = 'image/gold.png';
@@ -835,13 +836,20 @@
       if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault();
     });
 
-    let assetVersion = Date.now(), assetReadyPromise = null;
+    let assetVersion = DEFAULT_ASSET_VERSION, assetReadyPromise = null;
     const imageObjectUrls = new Map();
+
+    const getSavedAssetVersion = () => {
+      try { return localStorage.getItem(SAVED_ASSET_VERSION_KEY) || DEFAULT_ASSET_VERSION; } catch (_) { return DEFAULT_ASSET_VERSION; }
+    };
+    const saveAssetVersion = (v) => {
+      try { localStorage.setItem(SAVED_ASSET_VERSION_KEY, String(v)); } catch (_) {}
+    };
 
     const withVersion = (url, v = assetVersion) => {
       const raw = String(url || '').trim();
       if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || /[?&]v=/.test(raw)) return raw;
-      return `${raw}${raw.includes('?') ? '&' : '?'}v=${v}`;
+      return `${raw}${raw.includes('?') ? '&' : '?'}v=${encodeURIComponent(String(v))}`;
     };
     const normalizeKey = (u) => String(u || '').trim().split('?')[0];
     const imageSrc = (fileName) => `${IMAGE_FOLDER}/${fileName}`;
@@ -1281,13 +1289,35 @@
       splashProgressFill.style.width = `${c}%`; splashProgressText.textContent = `${c}%`;
     }
 
+    async function fetchManifestVersion() {
+      const fallbackVersion = getSavedAssetVersion();
+      if (location.protocol === 'file:') return fallbackVersion;
+      try {
+        const res = await fetch(`${VERSION_MANIFEST_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res || !res.ok) return fallbackVersion;
+        const data = await res.json();
+        const ver = String((data && (data.v ?? data.version)) || '').trim();
+        return ver || fallbackVersion;
+      } catch (_) {
+        return fallbackVersion;
+      }
+    }
+
     async function preloadRoomAssets(onProgress) {
       if (assetReadyPromise) return assetReadyPromise;
       assetReadyPromise = (async () => {
-        assetVersion = Date.now();
-        imageObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
-        imageObjectUrls.clear();
-        audioBuffers.clear(); availableAudioFiles.clear();
+        const prevVersion = getSavedAssetVersion();
+        const manifestVersion = await fetchManifestVersion();
+        const versionChanged = manifestVersion !== prevVersion;
+        assetVersion = manifestVersion;
+        saveAssetVersion(manifestVersion);
+
+        if (versionChanged) {
+          imageObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
+          imageObjectUrls.clear();
+          audioBuffers.clear();
+          availableAudioFiles.clear();
+        }
 
         const isFileProtocol = location.protocol === 'file:';
         const imageUrls = Array.from(new Set([...BUFFALO_ASSETS.images.map(imageSrc), GOLD_RAIN_IMAGE, FALLBACK_IMAGE]));
@@ -1300,8 +1330,13 @@
           const busted = withVersion(url, assetVersion);
           if (!isFileProtocol) {
             try {
-              const res = await fetch(busted, { cache: 'no-store' });
-              if (res && res.ok) { imageObjectUrls.set(url, URL.createObjectURL(await res.blob())); return; }
+              const res = await fetch(busted, { cache: 'default' });
+              if (res && res.ok) {
+                const prevUrl = imageObjectUrls.get(url);
+                if (prevUrl) { try { URL.revokeObjectURL(prevUrl); } catch (_) {} }
+                imageObjectUrls.set(url, URL.createObjectURL(await res.blob()));
+                return;
+              }
             } catch (_) {}
           }
           await new Promise((r) => { const p = new Image(), t = setTimeout(r, 4000); p.onload = p.onerror = () => { clearTimeout(t); r(); }; p.src = busted; });
@@ -1311,7 +1346,7 @@
           if (isFileProtocol) return;
           const ctx = getAudioContext(); if (!ctx) return;
           try {
-            const res = await fetch(withVersion(audioSrc(fileName), assetVersion), { cache: 'no-store' });
+            const res = await fetch(withVersion(audioSrc(fileName), assetVersion), { cache: 'default' });
             if (!res || !res.ok) return;
             const decoded = await ctx.decodeAudioData((await res.arrayBuffer()).slice(0));
             audioBuffers.set(fileName, decoded); availableAudioFiles.add(fileName);
