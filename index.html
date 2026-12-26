@@ -184,7 +184,7 @@
     .lobby-header-row { width: 100%; height: 68px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .lobby-title-img { max-width: min(560px, 100%); max-height: 100%; object-fit: contain; pointer-events: none; }
 
-    /* Room-style swipeable marquee strip (shared by lobby & loader) */
+    /* Lobby symbol swipe strip */
     .swipe-strip-viewport {
       width: 100%; overflow: hidden; border-radius: 14px;
       background: linear-gradient(180deg, rgba(24, 20, 12, 0.92), rgba(10, 10, 10, 0.96));
@@ -268,24 +268,26 @@
       isolation: isolate;
     }
 
+    /* Classic circular loading spinner only */
     .loader-box {
       background-color: #151515; border: 2px solid #FFCC00; border-radius: 12px;
-      width: min(520px, 90vw);
-      display: flex; flex-direction: column; align-items: center;
+      padding: 26px 32px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
       box-shadow: 0 0 20px rgba(255, 204, 0, 0.35); text-align: center; position: relative;
-      transform: none; -webkit-transform: none;
+      transform: scale(1.25); -webkit-transform: scale(1.25);
       isolation: isolate;
-      gap: 14px; padding: 20px 16px;
     }
-    .loader-marquee { height: 108px; border-radius: 12px; }
-    .loader-chip {
-      width: 96px; height: 78px; border-radius: 12px;
-      background: rgba(255, 204, 0, 0.08);
-      border: 1px solid rgba(255, 204, 0, 0.35);
-      padding: 4px; flex: 0 0 96px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+    .loader-spinner {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 204, 0, 0.22);
+      border-top-color: #FFCC00;
+      -webkit-transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0);
+      -webkit-animation: spin 0.85s linear infinite;
+      animation: spin 0.85s linear infinite;
     }
-    .loader-chip img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .loader-text { color: #FFCC00; font-size: 1rem; font-weight: bold; }
 
     .close-login-btn, .close-auto-btn { position: absolute; top: 10px; right: 12px; background: none; border: none; color: #888888; font-size: 1.2rem; cursor: pointer; }
@@ -666,9 +668,7 @@
 
       <div class="loader-overlay" id="loaderOverlay">
         <div class="loader-box">
-          <div class="swipe-strip-viewport loader-marquee" id="loaderMarquee" aria-hidden="true">
-            <div class="swipe-strip-track" id="loaderSpinnerTrack"></div>
-          </div>
+          <div class="loader-spinner" id="loaderSpinner" aria-hidden="true"></div>
           <div class="loader-text" id="loaderText">ဝင်နေသည်...</div>
         </div>
       </div>
@@ -820,7 +820,6 @@
     const ROOM_SWIPE_SENSITIVITY = 1.65;
     const ROOM_AUTO_SCROLL_SPEED = 36;
     const LOBBY_SYMBOL_SCROLL_SPEED = 70;
-    const LOADER_AUTO_SCROLL_SPEED = 190;
     const ROOM_AUTO_RESUME_DELAY_MS = 1200;
     const CONTACT_VIBER_NUMBER = '09000000';
     const CONTACT_VIBER_URL = 'viber://chat?number=%2B959000000';
@@ -942,7 +941,7 @@
     const board4x5El = $('board4x5'), hudGoldImg = $('hudGoldImg'), hudPanelEl = $('hudPanel'), hudAuthBtn = $('hudAuthBtn');
     const hudUserLabel = $('hudUserLabel'), hudScoreEl = $('hudScore'), hudWinValue = $('hudWinValue'), hudFreeSpinValue = $('hudFreeSpinValue'), hudBetValue = $('hudBetValue');
     const hudMidBannerEl = $('hudMidBanner'), hudMidBannerImg = $('hudMidBannerImg'), loaderOverlay = $('loaderOverlay'), loaderText = $('loaderText');
-    const loaderMarqueeEl = $('loaderMarquee'), loaderSpinnerTrack = $('loaderSpinnerTrack');
+    const loaderSpinnerEl = $('loaderSpinner');
     const freeSpinOverlay = $('freeSpinOverlay'), freeSpinDesc = $('freeSpinDesc'), freeSpinBoxEl = freeSpinOverlay.querySelector('.free-spin-box');
     const winOverlay = $('winOverlay'), winTitleEl = $('winTitle'), winAmountText = $('winAmountText'), winBoxEl = winOverlay.querySelector('.win-box');
     const openRuleBtn = $('openRuleBtn'), ruleOverlay = $('ruleOverlay'), ruleTitleEl = $('ruleTitleEl'), rulePageIndicator = $('rulePageIndicator');
@@ -972,7 +971,6 @@
     let audioCtx = null, audioUnlocked = false, activeBgSource = null, activeSpinSource = null, activeSpinToken = 0, spinTokenSeq = 0;
     const audioBuffers = new Map(), availableAudioFiles = new Set(), activeSourceNodes = new Set();
 
-    // Unified room-style auto ping-pong + pointer swipe controller
     function createSwipeStripController({ viewport, track, speed, isAllowed }) {
       const state = { offset: 0, maxScroll: 0, dir: 1, pausedUntil: 0, dragging: false, rafId: null, lastTs: 0, bound: false };
 
@@ -1065,16 +1063,7 @@
         }
       };
 
-      const reset = () => {
-        state.dragging = false;
-        state.pausedUntil = 0;
-        state.offset = 0;
-        state.dir = 1;
-        if (viewport) viewport.classList.remove('dragging');
-        applyTransform(0, false);
-      };
-
-      return { state, layout, bindSwipe, start, reset, applyTransform };
+      return { state, layout, bindSwipe, start };
     }
 
     const lobbySymbolController = createSwipeStripController({
@@ -1084,32 +1073,12 @@
       isAllowed: () => !document.body.classList.contains('boot-loading') && !document.body.classList.contains('game-active')
     });
 
-    const loaderStripController = createSwipeStripController({
-      viewport: loaderMarqueeEl,
-      track: loaderSpinnerTrack,
-      speed: LOADER_AUTO_SCROLL_SPEED,
-      isAllowed: () => loaderOverlay && loaderOverlay.style.display && loaderOverlay.style.display !== 'none'
-    });
-
-    function buildLoaderScrollStrip() {
-      if (!loaderSpinnerTrack) return;
-      const files = ['icon.png', 'gold.png', '11.png', 'w.png', 's.png', '10.png', '9.png', '8.png'];
-      loaderSpinnerTrack.innerHTML = files.map((f) => `<div class="loader-chip"><img alt="" data-lf="${f}"></div>`).join('');
-      loaderSpinnerTrack.querySelectorAll('img[data-lf]').forEach((img) => {
-        applyImg(img, img.getAttribute('data-lf'));
-        img.addEventListener('load', loaderStripController.layout, { once: true });
-      });
-      loaderStripController.reset();
-      loaderStripController.start();
-      requestAnimationFrame(loaderStripController.layout);
-    }
-
     function startLoaderSpin() {
-      buildLoaderScrollStrip();
+      if (loaderSpinnerEl) loaderSpinnerEl.style.display = 'block';
     }
 
     function stopLoaderSpin() {
-      loaderStripController.reset();
+      if (loaderSpinnerEl) loaderSpinnerEl.style.display = 'none';
     }
 
     function showServerUnreachableAlert() {
@@ -1377,7 +1346,7 @@
       const scale = Math.min((isPortrait ? vh : vw) / STAGE_DESIGN_W, (isPortrait ? vw : vh) / STAGE_DESIGN_H);
       document.documentElement.style.setProperty('--stage-scale', String(scale));
       document.documentElement.style.setProperty('--stage-rot', isPortrait ? '90deg' : '0deg');
-      fitGridInsideFrame(); layoutRoomCarousel(); lobbySymbolController.layout(); loaderStripController.layout();
+      fitGridInsideFrame(); layoutRoomCarousel(); lobbySymbolController.layout();
     }
     window.addEventListener('resize', updateStageScale);
     window.addEventListener('orientationchange', () => setTimeout(updateStageScale, 120));
