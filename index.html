@@ -312,38 +312,122 @@
     .register-link a { color: #FFCC00; text-decoration: none; font-weight: bold; }
 
     .win-box, .free-spin-box {
+      position: relative;
       background: transparent; border: none; padding: 18px 24px; max-width: 94%;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
       text-align: center; transform: scale(1.35); -webkit-transform: scale(1.35);
+      isolation: isolate;
     }
     .win-box.box-zoom-in, .free-spin-box.box-zoom-in {
-      animation: boxEntranceZoomOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-      -webkit-animation: boxEntranceZoomOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: boxEntranceZoomOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      -webkit-animation: boxEntranceZoomOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes boxEntranceZoomOut {
-      0% { opacity: 0; transform: scale(2.05); }
-      65% { opacity: 1; transform: scale(1.24); }
+      0% { opacity: 0; transform: scale(0.5); }
+      65% { opacity: 1; transform: scale(1.48); }
       100% { opacity: 1; transform: scale(1.35); }
     }
     @-webkit-keyframes boxEntranceZoomOut {
-      0% { opacity: 0; -webkit-transform: scale(2.05); }
-      65% { opacity: 1; -webkit-transform: scale(1.24); }
+      0% { opacity: 0; -webkit-transform: scale(0.5); }
+      65% { opacity: 1; -webkit-transform: scale(1.48); }
       100% { opacity: 1; -webkit-transform: scale(1.35); }
     }
-    .win-box .win-title {
-      font-size: 2.85rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #FFCC00;
-      text-shadow: 0 0 22px rgba(255, 204, 0, 0.85), 0 4px 14px rgba(0, 0, 0, 0.98);
+    .win-box::before, .free-spin-box::before {
+      content: "";
+      position: absolute;
+      width: 560px;
+      height: 360px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      -webkit-transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 224, 92, 0.42) 0%,
+        rgba(255, 178, 12, 0.22) 42%,
+        rgba(255, 120, 0, 0.06) 66%,
+        transparent 80%
+      );
+      filter: blur(18px);
+      -webkit-filter: blur(18px);
+      pointer-events: none;
+      z-index: -1;
+      animation: auraPulse 2.4s ease-in-out infinite;
+      -webkit-animation: auraPulse 2.4s ease-in-out infinite;
     }
-    .win-box .win-title.tier-big { color: #ffe066; }
-    .win-box .win-title.tier-mega { color: #ff9f1c; }
-    .win-box .win-title.tier-super { color: #fff3b0; }
+    @keyframes auraPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.78; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    @-webkit-keyframes auraPulse {
+      0%, 100% { -webkit-transform: translate(-50%, -50%) scale(0.94); opacity: 0.78; }
+      50% { -webkit-transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    .win-box .win-title {
+      position: relative;
+      font-size: 3.1rem; font-weight: 900; letter-spacing: 5px; text-transform: uppercase;
+      color: #FFCC00;
+      text-shadow: 0 0 22px rgba(255, 204, 0, 0.85), 0 4px 14px rgba(0, 0, 0, 0.98);
+      animation: titleFloat 2.4s ease-in-out infinite;
+      -webkit-animation: titleFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @-webkit-keyframes titleFloat {
+      0%, 100% { -webkit-transform: translateY(0px); }
+      50% { -webkit-transform: translateY(-4px); }
+    }
+    .win-box .win-title.tier-big {
+      color: #ffe066;
+    }
+    .win-box .win-title.tier-mega {
+      color: #ffb020;
+    }
+    .win-box .win-title.tier-super {
+      color: #fff099;
+    }
     .free-spin-box .free-spin-title { display: none; }
     .win-box .win-amount-text, .free-spin-box .free-spin-desc {
-      display: inline-flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1.08;
-      font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(255, 204, 0, 0.78), 0 5px 16px rgba(0, 0, 0, 0.98);
+      position: relative;
+      display: inline-flex; flex-direction: column; align-items: center; gap: 22px; line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px rgba(255, 204, 0, 0.78), 0 5px 16px rgba(0, 0, 0, 0.98);
     }
-    .win-num { font-size: 5.4rem; font-weight: 900; color: #FFCC00; }
-    .win-unit { font-size: 1.45rem; font-weight: 800; color: #fff3b0; }
+    .win-num {
+      position: relative;
+      font-size: 5.5rem; font-weight: 900;
+      color: #FFCC00;
+      text-shadow: 0 0 28px rgba(255, 204, 0, 0.78), 0 5px 16px rgba(0, 0, 0, 0.98);
+    }
+    .win-unit {
+      margin-top: 8px;
+      font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; color: #fff3b0;
+      text-shadow: 0 0 18px rgba(255, 204, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.98);
+    }
+    .win-spark {
+      position: absolute;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #fff6b3;
+      box-shadow: 0 0 14px #ffcc00, 0 0 26px #ff9900;
+      pointer-events: none;
+      animation: sparkBurst 1.9s ease-in-out infinite;
+      -webkit-animation: sparkBurst 1.9s ease-in-out infinite;
+    }
+    .win-spark.s1 { top: -18px; left: -26px; animation-delay: 0s; }
+    .win-spark.s2 { top: 18px; right: -34px; animation-delay: 0.45s; }
+    .win-spark.s3 { bottom: 26px; left: -42px; animation-delay: 0.9s; }
+    .win-spark.s4 { bottom: -14px; right: -22px; animation-delay: 1.35s; }
+    @keyframes sparkBurst {
+      0%, 100% { transform: scale(0.4); opacity: 0.2; }
+      50% { transform: scale(1.45); opacity: 1; }
+    }
+    @-webkit-keyframes sparkBurst {
+      0%, 100% { -webkit-transform: scale(0.4); opacity: 0.2; }
+      50% { -webkit-transform: scale(1.45); opacity: 1; }
+    }
 
     .rule-scroll-shell {
       position: relative; width: 100%; max-width: 960px; height: 86%;
@@ -446,7 +530,6 @@
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 4; animation: winRingSpin 1.25s linear infinite;
     }
-
 
     .slot-tile.scatter-2-win {
       z-index: 6;
@@ -669,6 +752,10 @@
 
       <div class="free-spin-overlay" id="freeSpinOverlay">
         <div class="free-spin-box">
+          <span class="win-spark s1"></span>
+          <span class="win-spark s2"></span>
+          <span class="win-spark s3"></span>
+          <span class="win-spark s4"></span>
           <div class="free-spin-title">Free spin</div>
           <div class="free-spin-desc" id="freeSpinDesc"><span class="win-num">0</span><span class="win-unit">free spin ရရှိပါသည်</span></div>
         </div>
@@ -676,6 +763,10 @@
 
       <div class="win-overlay" id="winOverlay">
         <div class="win-box">
+          <span class="win-spark s1"></span>
+          <span class="win-spark s2"></span>
+          <span class="win-spark s3"></span>
+          <span class="win-spark s4"></span>
           <div class="win-title" id="winTitle">TOTAL WIN</div>
           <div class="win-amount-text" id="winAmountText"><span class="win-num">0</span><span class="win-unit">ရရှိပါသည်</span></div>
         </div>
