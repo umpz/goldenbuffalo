@@ -184,24 +184,29 @@
     .lobby-header-row { width: 100%; height: 68px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .lobby-title-img { max-width: min(560px, 100%); max-height: 100%; object-fit: contain; pointer-events: none; }
 
-    .lobby-symbol-marquee {
-      width: 100%; height: 118px; overflow: hidden; border-radius: 14px;
-      background: linear-gradient(180deg, rgba(24, 20, 12, 0.9), rgba(10, 10, 10, 0.94));
-      border: 1.5px solid rgba(255, 204, 0, 0.55); display: flex; align-items: center; flex-shrink: 0;
+    /* Room-style swipeable marquee strip (shared by lobby & loader) */
+    .swipe-strip-viewport {
+      width: 100%; overflow: hidden; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(24, 20, 12, 0.92), rgba(10, 10, 10, 0.96));
+      border: 1.5px solid rgba(255, 204, 0, 0.55);
+      display: flex; align-items: center; flex-shrink: 0;
+      touch-action: none; cursor: grab; position: relative;
     }
-    .lobby-symbol-track {
-      display: flex; align-items: center; gap: 14px; padding: 0 14px; width: max-content;
-      will-change: transform;
-      animation: symbolStripScroll 18s linear infinite;
-      -webkit-animation: symbolStripScroll 18s linear infinite;
+    .swipe-strip-viewport.dragging { cursor: grabbing; }
+    .swipe-strip-track {
+      display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 0 14px;
+      height: 100%; width: max-content;
+      transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .swipe-strip-track.no-anim { transition: none; }
+
+    .lobby-symbol-marquee { height: 118px; }
     .lobby-symbol-chip {
       width: 126px; height: 84px; border-radius: 12px; background: rgba(255, 204, 0, 0.08);
-      border: 1px solid rgba(255, 204, 0, 0.35); padding: 5px; flex-shrink: 0; overflow: hidden;
+      border: 1px solid rgba(255, 204, 0, 0.35); padding: 5px; flex: 0 0 126px; overflow: hidden;
     }
     .lobby-symbol-chip img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; pointer-events: none; }
-    @keyframes symbolStripScroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
-    @-webkit-keyframes symbolStripScroll { 0% { -webkit-transform: translate3d(0, 0, 0); } 100% { -webkit-transform: translate3d(-50%, 0, 0); } }
 
     .room-list {
       list-style: none; position: relative; width: 100%; flex: 1 1 auto; min-height: 0;
@@ -239,7 +244,7 @@
       background-color: rgba(0, 0, 0, 0.9); display: none;
       justify-content: center; align-items: center; padding: 15px;
     }
-    .loader-overlay { z-index: 180; }
+    .loader-overlay { z-index: 980; }
     .login-overlay { z-index: 100; }
     .win-overlay, .free-spin-overlay {
       z-index: 205;
@@ -254,7 +259,7 @@
     .alert-overlay { z-index: 230; background-color: rgba(0, 0, 0, 0.85); }
     .auto-spin-overlay { z-index: 165; background-color: rgba(0, 0, 0, 0.78); }
 
-    .loader-box, .login-box, .auto-spin-box {
+    .login-box, .auto-spin-box {
       background-color: #151515; border: 2px solid #FFCC00; border-radius: 12px;
       padding: 20px; width: 100%; max-width: 380px;
       display: flex; flex-direction: column; align-items: center;
@@ -262,33 +267,26 @@
       transform: scale(1.5); -webkit-transform: scale(1.5);
       isolation: isolate;
     }
-    .loader-box { gap: 12px; padding: 22px 18px; }
 
-    /* iOS Safari / WebKit safe spinner */
-    .loader-spinner {
-      width: 48px;
-      height: 48px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 204, 0, 0.25);
-      border-top-color: #FFCC00;
-      -webkit-transform: translate3d(0, 0, 0);
-      transform: translate3d(0, 0, 0);
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      will-change: transform;
-      -webkit-animation: loaderSpin 0.75s linear infinite;
-      animation: loaderSpin 0.75s linear infinite;
+    .loader-box {
+      background-color: #151515; border: 2px solid #FFCC00; border-radius: 12px;
+      width: min(520px, 90vw);
+      display: flex; flex-direction: column; align-items: center;
+      box-shadow: 0 0 20px rgba(255, 204, 0, 0.35); text-align: center; position: relative;
+      transform: none; -webkit-transform: none;
+      isolation: isolate;
+      gap: 14px; padding: 20px 16px;
     }
-    @-webkit-keyframes loaderSpin {
-      0% { -webkit-transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { -webkit-transform: translate3d(0, 0, 0) rotate(360deg); }
+    .loader-marquee { height: 108px; border-radius: 12px; }
+    .loader-chip {
+      width: 96px; height: 78px; border-radius: 12px;
+      background: rgba(255, 204, 0, 0.08);
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      padding: 4px; flex: 0 0 96px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
     }
-    @keyframes loaderSpin {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { transform: translate3d(0, 0, 0) rotate(360deg); }
-    }
-    .loader-text { color: #FFCC00; font-size: 0.98rem; font-weight: bold; }
+    .loader-chip img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .loader-text { color: #FFCC00; font-size: 1rem; font-weight: bold; }
 
     .close-login-btn, .close-auto-btn { position: absolute; top: 10px; right: 12px; background: none; border: none; color: #888888; font-size: 1.2rem; cursor: pointer; }
     .close-login-btn:hover, .close-auto-btn:hover { color: #ffffff; }
@@ -390,7 +388,6 @@
     .auto-count-btn { background-color: #222222; color: #ffffff; border: 1.5px solid #FFCC00; border-radius: 8px; padding: 12px 0; font-size: 1.05rem; font-weight: bold; cursor: pointer; }
     .auto-count-btn:hover { background-color: #FFCC00; color: #000000; }
 
-    /* Login button inline spinner (WebKit safe) */
     .spinner {
       width: 16px;
       height: 16px;
@@ -447,7 +444,6 @@
       animation: showcaseBouncePulse 1.15s ease-in-out infinite;
       -webkit-animation: showcaseBouncePulse 1.15s ease-in-out infinite;
     }
-    /* iOS WebKit safe win glow (avoids conic-gradient + mask-composite half-clipping) */
     .slot-tile.win-glow::after, .slot-tile.winning::after {
       content: "";
       position: absolute;
@@ -656,7 +652,9 @@
       <div class="lobby-stage" id="lobbyStage">
         <div class="lobby-container" id="lobbyContainer">
           <div class="lobby-header-row"><img src="image/title.png" alt="Mini Buffalo" class="lobby-title-img" id="lobbyTitleImg"></div>
-          <div class="lobby-symbol-marquee" aria-label="Symbols"><div class="lobby-symbol-track" id="lobbySymbolTrack"></div></div>
+          <div class="swipe-strip-viewport lobby-symbol-marquee" id="lobbySymbolMarquee" aria-label="Symbols">
+            <div class="swipe-strip-track" id="lobbySymbolTrack"></div>
+          </div>
           <ul class="room-list" id="roomList"></ul>
           <div class="lobby-bottom-text" id="lobbyBottomText">
             <a href="files/app.apk" download="app.apk">App (APK) ဒေါင်းလုဒ်ဆွဲရန်</a>
@@ -668,7 +666,9 @@
 
       <div class="loader-overlay" id="loaderOverlay">
         <div class="loader-box">
-          <div class="loader-spinner" aria-hidden="true"></div>
+          <div class="swipe-strip-viewport loader-marquee" id="loaderMarquee" aria-hidden="true">
+            <div class="swipe-strip-track" id="loaderSpinnerTrack"></div>
+          </div>
           <div class="loader-text" id="loaderText">ဝင်နေသည်...</div>
         </div>
       </div>
@@ -819,6 +819,8 @@
     const WIN_GOLD_RAIN_COUNT = 72;
     const ROOM_SWIPE_SENSITIVITY = 1.65;
     const ROOM_AUTO_SCROLL_SPEED = 36;
+    const LOBBY_SYMBOL_SCROLL_SPEED = 70;
+    const LOADER_AUTO_SCROLL_SPEED = 190;
     const ROOM_AUTO_RESUME_DELAY_MS = 1200;
     const CONTACT_VIBER_NUMBER = '09000000';
     const CONTACT_VIBER_URL = 'viber://chat?number=%2B959000000';
@@ -934,11 +936,13 @@
     const contactPickerOverlay = $('contactPickerOverlay'), contactPickerTitle = $('contactPickerTitle'), closeContactPickerBtn = $('closeContactPickerBtn');
     const viberContactLink = $('viberContactLink'), telegramContactLink = $('telegramContactLink'), lobbyContactLink = $('lobbyContactLink'), hudPayBtn = $('hudPayBtn');
     const pageBgLayer = $('pageBgLayer'), goldBgLayer = $('goldBgLayer'), winGoldLayer = $('winGoldLayer');
-    const lobbyStageEl = $('lobbyStage'), lobbyTitleImg = $('lobbyTitleImg'), gameTitleImg = $('gameTitleImg'), lobbySymbolTrack = $('lobbySymbolTrack'), roomListEl = $('roomList');
+    const lobbyStageEl = $('lobbyStage'), lobbyTitleImg = $('lobbyTitleImg'), gameTitleImg = $('gameTitleImg');
+    const lobbySymbolMarqueeEl = $('lobbySymbolMarquee'), lobbySymbolTrack = $('lobbySymbolTrack'), roomListEl = $('roomList');
     const gameContainer = $('gameContainer'), gamePlayScrollArea = $('gamePlayScrollArea'), backLobbyBtn = $('backLobbyBtn'), gameBoardFrameEl = $('gameBoardFrame');
     const board4x5El = $('board4x5'), hudGoldImg = $('hudGoldImg'), hudPanelEl = $('hudPanel'), hudAuthBtn = $('hudAuthBtn');
     const hudUserLabel = $('hudUserLabel'), hudScoreEl = $('hudScore'), hudWinValue = $('hudWinValue'), hudFreeSpinValue = $('hudFreeSpinValue'), hudBetValue = $('hudBetValue');
     const hudMidBannerEl = $('hudMidBanner'), hudMidBannerImg = $('hudMidBannerImg'), loaderOverlay = $('loaderOverlay'), loaderText = $('loaderText');
+    const loaderMarqueeEl = $('loaderMarquee'), loaderSpinnerTrack = $('loaderSpinnerTrack');
     const freeSpinOverlay = $('freeSpinOverlay'), freeSpinDesc = $('freeSpinDesc'), freeSpinBoxEl = freeSpinOverlay.querySelector('.free-spin-box');
     const winOverlay = $('winOverlay'), winTitleEl = $('winTitle'), winAmountText = $('winAmountText'), winBoxEl = winOverlay.querySelector('.win-box');
     const openRuleBtn = $('openRuleBtn'), ruleOverlay = $('ruleOverlay'), ruleTitleEl = $('ruleTitleEl'), rulePageIndicator = $('rulePageIndicator');
@@ -961,12 +965,152 @@
     let freeSpinsLeft = 0, freeSpinTotalWin = 0, pendingEndFreeSpinTotalWin = null, pendingFreeSpinFinishTotalWin = null;
     let freeSpinNextTimer = null, boxDelayTimer = null, spinInterval = null, spinTimeout = null, reelStopTimers = [];
     let activeBetAmount = 100, autoSpinRemaining = 0, autoSpinNextTimer = null, longPressTimer = null, longPressTriggered = false, ignoreNextSpinClick = false;
-    let currentRoundSpinToken = 0, lastHudBannerFile = '', roomTrackEl = null, roomScrollOffset = 0, roomMaxScroll = 0;
-    let roomAutoDir = 1, roomAutoPausedUntil = 0, roomAutoRafId = null, roomAutoLastTs = 0, roomUserDragging = false;
+    let currentRoundSpinToken = 0, lastHudBannerFile = '';
+    let roomTrackEl = null, roomScrollOffset = 0, roomMaxScroll = 0, roomAutoDir = 1, roomAutoPausedUntil = 0, roomAutoRafId = null, roomAutoLastTs = 0, roomUserDragging = false;
     const cells = [], reelSpinningFlags = [false, false, false, false, false];
 
     let audioCtx = null, audioUnlocked = false, activeBgSource = null, activeSpinSource = null, activeSpinToken = 0, spinTokenSeq = 0;
     const audioBuffers = new Map(), availableAudioFiles = new Set(), activeSourceNodes = new Set();
+
+    // Unified room-style auto ping-pong + pointer swipe controller
+    function createSwipeStripController({ viewport, track, speed, isAllowed }) {
+      const state = { offset: 0, maxScroll: 0, dir: 1, pausedUntil: 0, dragging: false, rafId: null, lastTs: 0, bound: false };
+
+      const applyTransform = (offset, animate = false) => {
+        if (!track) return;
+        state.offset = Math.max(0, Math.min(state.maxScroll, offset));
+        track.classList.toggle('no-anim', !animate);
+        const tx = `translate3d(${-state.offset}px, 0, 0)`;
+        track.style.transform = tx;
+        track.style.webkitTransform = tx;
+      };
+
+      const layout = () => {
+        if (!viewport || !track) return;
+        const viewW = viewport.clientWidth || 0;
+        if (!viewW) return;
+        const children = Array.from(track.children);
+        const gap = parseFloat(getComputedStyle(track).gap) || 14;
+        const pad = 28;
+        const measuredW = children.reduce((sum, el) => sum + (el.getBoundingClientRect().width || el.offsetWidth || 0), 0)
+          + Math.max(0, children.length - 1) * gap + pad;
+        const totalW = Math.max(track.scrollWidth || 0, measuredW);
+        state.maxScroll = Math.max(0, totalW - viewW);
+        applyTransform(state.offset, false);
+      };
+
+      const bindSwipe = () => {
+        if (!viewport || !track || state.bound) return;
+        state.bound = true;
+        let pid = null, startX = 0, startY = 0, startOff = 0, axis = null;
+
+        const getStageDelta = (e) => {
+          const isRot90 = /90deg/.test(getComputedStyle(document.documentElement).getPropertyValue('--stage-rot') || '');
+          const rawDx = e.clientX - startX;
+          const rawDy = e.clientY - startY;
+          return isRot90 ? { dx: rawDy, dy: -rawDx } : { dx: rawDx, dy: rawDy };
+        };
+
+        viewport.addEventListener('pointerdown', (e) => {
+          pid = e.pointerId; startX = e.clientX; startY = e.clientY; startOff = state.offset;
+          axis = null; state.dragging = true;
+          state.pausedUntil = Date.now() + ROOM_AUTO_RESUME_DELAY_MS;
+          viewport.classList.add('dragging');
+          track.classList.add('no-anim');
+          try { viewport.setPointerCapture(pid); } catch (_) {}
+        });
+
+        viewport.addEventListener('pointermove', (e) => {
+          if (pid !== e.pointerId) return;
+          const { dx, dy } = getStageDelta(e);
+          if (!axis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          if (axis !== 'x') return;
+          applyTransform(startOff - dx * ROOM_SWIPE_SENSITIVITY, false);
+        });
+
+        const endDrag = (e) => {
+          if (pid !== e.pointerId) return;
+          pid = null; state.dragging = false;
+          viewport.classList.remove('dragging');
+          track.classList.remove('no-anim');
+          state.pausedUntil = Date.now() + ROOM_AUTO_RESUME_DELAY_MS;
+          try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+      };
+
+      const tick = (now) => {
+        const dt = Math.min(0.05, Math.max(0, (now - state.lastTs) / 1000));
+        state.lastTs = now;
+        if (!state.dragging && Date.now() >= state.pausedUntil && (!isAllowed || isAllowed())) {
+          if (state.maxScroll <= 0) layout();
+          if (state.maxScroll > 0) {
+            let next = state.offset + state.dir * speed * dt;
+            if (next >= state.maxScroll) { next = state.maxScroll; state.dir = -1; }
+            else if (next <= 0) { next = 0; state.dir = 1; }
+            applyTransform(next, false);
+          }
+        }
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        bindSwipe();
+        layout();
+        if (!state.rafId) {
+          state.lastTs = performance.now();
+          state.rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      const reset = () => {
+        state.dragging = false;
+        state.pausedUntil = 0;
+        state.offset = 0;
+        state.dir = 1;
+        if (viewport) viewport.classList.remove('dragging');
+        applyTransform(0, false);
+      };
+
+      return { state, layout, bindSwipe, start, reset, applyTransform };
+    }
+
+    const lobbySymbolController = createSwipeStripController({
+      viewport: lobbySymbolMarqueeEl,
+      track: lobbySymbolTrack,
+      speed: LOBBY_SYMBOL_SCROLL_SPEED,
+      isAllowed: () => !document.body.classList.contains('boot-loading') && !document.body.classList.contains('game-active')
+    });
+
+    const loaderStripController = createSwipeStripController({
+      viewport: loaderMarqueeEl,
+      track: loaderSpinnerTrack,
+      speed: LOADER_AUTO_SCROLL_SPEED,
+      isAllowed: () => loaderOverlay && loaderOverlay.style.display && loaderOverlay.style.display !== 'none'
+    });
+
+    function buildLoaderScrollStrip() {
+      if (!loaderSpinnerTrack) return;
+      const files = ['icon.png', 'gold.png', '11.png', 'w.png', 's.png', '10.png', '9.png', '8.png'];
+      loaderSpinnerTrack.innerHTML = files.map((f) => `<div class="loader-chip"><img alt="" data-lf="${f}"></div>`).join('');
+      loaderSpinnerTrack.querySelectorAll('img[data-lf]').forEach((img) => {
+        applyImg(img, img.getAttribute('data-lf'));
+        img.addEventListener('load', loaderStripController.layout, { once: true });
+      });
+      loaderStripController.reset();
+      loaderStripController.start();
+      requestAnimationFrame(loaderStripController.layout);
+    }
+
+    function startLoaderSpin() {
+      buildLoaderScrollStrip();
+    }
+
+    function stopLoaderSpin() {
+      loaderStripController.reset();
+    }
 
     function showServerUnreachableAlert() {
       alertMessage.textContent = SERVER_UNREACHABLE_MSG;
@@ -1111,8 +1255,8 @@
       const primary = getImageUrl(fileOrPath);
       const fallback = getImageUrl(FALLBACK_IMAGE);
       const probe = new Image();
-      probe.onload = () => { imgEl.src = primary; };
-      probe.onerror = () => { imgEl.src = fallback; };
+      probe.onload = () => { imgEl.src = primary; imgEl.dispatchEvent(new Event('load')); };
+      probe.onerror = () => { imgEl.src = fallback; imgEl.dispatchEvent(new Event('load')); };
       probe.src = primary;
     }
     function applyBg(el, fileOrPath) {
@@ -1233,7 +1377,7 @@
       const scale = Math.min((isPortrait ? vh : vw) / STAGE_DESIGN_W, (isPortrait ? vw : vh) / STAGE_DESIGN_H);
       document.documentElement.style.setProperty('--stage-scale', String(scale));
       document.documentElement.style.setProperty('--stage-rot', isPortrait ? '90deg' : '0deg');
-      fitGridInsideFrame(); layoutRoomCarousel();
+      fitGridInsideFrame(); layoutRoomCarousel(); lobbySymbolController.layout(); loaderStripController.layout();
     }
     window.addEventListener('resize', updateStageScale);
     window.addEventListener('orientationchange', () => setTimeout(updateStageScale, 120));
@@ -1290,6 +1434,7 @@
     function showOverlay(el, mode = 'flex') {
       if (!el) return;
       el.style.display = mode;
+      if (el === loaderOverlay) startLoaderSpin();
       if (el === winOverlay || el === freeSpinOverlay) {
         const box = el === winOverlay ? winBoxEl : freeSpinBoxEl;
         box.classList.remove('box-zoom-in'); void box.offsetWidth; box.classList.add('box-zoom-in');
@@ -1301,6 +1446,7 @@
     function hideOverlay(el) {
       if (!el) return;
       el.style.display = 'none';
+      if (el === loaderOverlay) stopLoaderSpin();
       syncWinBoxBackdrop();
       updateSpinButtonUI();
     }
@@ -1525,9 +1671,13 @@
     ruleOkBtn.addEventListener('click', () => hideOverlay(ruleOverlay));
 
     function renderLobbySymbolMarquee() {
-      const list = [...LOBBY_MARQUEE_SYMBOLS, ...LOBBY_MARQUEE_SYMBOLS];
-      lobbySymbolTrack.innerHTML = list.map((f) => `<div class="lobby-symbol-chip"><img alt="${f}" data-f="${f}"></div>`).join('');
-      lobbySymbolTrack.querySelectorAll('img[data-f]').forEach((img) => applyImg(img, img.getAttribute('data-f')));
+      lobbySymbolTrack.innerHTML = LOBBY_MARQUEE_SYMBOLS.map((f) => `<div class="lobby-symbol-chip"><img alt="${f}" data-f="${f}"></div>`).join('');
+      lobbySymbolTrack.querySelectorAll('img[data-f]').forEach((img) => {
+        applyImg(img, img.getAttribute('data-f'));
+        img.addEventListener('load', lobbySymbolController.layout, { once: true });
+      });
+      lobbySymbolController.start();
+      requestAnimationFrame(lobbySymbolController.layout);
     }
 
     function applyRoomScrollTransform(offset, animate = false) {
@@ -1643,7 +1793,7 @@
         el.disabled = !active;
       });
       if (active) updateSpinButtonUI();
-      syncLeftStatsDisplay(); fitGridInsideFrame(); layoutRoomCarousel();
+      syncLeftStatsDisplay(); fitGridInsideFrame(); layoutRoomCarousel(); lobbySymbolController.layout();
     }
     const showLobby = () => { gameContainer.classList.remove('active'); lobbyStageEl.style.display = 'flex'; syncLayoutMode(); };
     const showGame = () => { lobbyStageEl.style.display = 'none'; gameContainer.classList.add('active'); syncLayoutMode(); };
